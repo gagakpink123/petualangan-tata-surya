@@ -1,0 +1,3341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan Tata Surya & Galaksi 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-display: 'Fredoka', cursive, sans-serif;
+            --font-body: 'Nunito', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1f124d 0%, #0e0729 58%, #050212 100%);
+            font-family: var(--font-body);
+            touch-action: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Claymorphism Design System */
+        .clay-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(240, 245, 255, 0.92));
+            border-radius: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 16px 32px rgba(9, 6, 36, 0.36),
+                inset 0 6px 12px rgba(255, 255, 255, 1),
+                inset 0 -8px 14px rgba(173, 194, 235, 0.45);
+            backdrop-filter: blur(12px);
+        }
+
+        .clay-pill {
+            background: linear-gradient(145deg, #ffffff, #e8f0ff);
+            border-radius: 9999px;
+            border: 2.5px solid #ffffff;
+            box-shadow:
+                0 8px 18px rgba(10, 8, 42, 0.28),
+                inset 0 4px 8px rgba(255, 255, 255, 0.95),
+                inset 0 -5px 10px rgba(164, 187, 232, 0.45);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+        }
+
+        .clay-pill:active {
+            transform: scale(0.93);
+        }
+
+        .clay-btn {
+            border-radius: 9999px;
+            border: 2.5px solid rgba(255, 255, 255, 0.88);
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+            cursor: pointer;
+        }
+
+        .clay-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.04);
+        }
+
+        .clay-btn:active {
+            transform: translateY(2px) scale(0.95);
+        }
+
+        .clay-btn-amber {
+            background: linear-gradient(145deg, #ffd447, #ff9f1c);
+            color: #4a2500;
+            box-shadow:
+                0 8px 16px rgba(255, 159, 28, 0.4),
+                inset 0 4px 8px rgba(255, 248, 214, 0.9),
+                inset 0 -5px 10px rgba(217, 110, 0, 0.45);
+        }
+
+        .clay-btn-sky {
+            background: linear-gradient(145deg, #5ce1e6, #2b9eb3);
+            color: #05333d;
+            box-shadow:
+                0 8px 16px rgba(43, 158, 179, 0.35),
+                inset 0 4px 8px rgba(219, 253, 255, 0.9),
+                inset 0 -5px 10px rgba(20, 112, 130, 0.45);
+        }
+
+        .clay-btn-pink {
+            background: linear-gradient(145deg, #ff85b3, #ff4785);
+            color: #ffffff;
+            box-shadow:
+                0 8px 16px rgba(255, 71, 133, 0.38),
+                inset 0 4px 8px rgba(255, 214, 230, 0.85),
+                inset 0 -5px 10px rgba(189, 24, 82, 0.45);
+        }
+
+        .clay-btn-mint {
+            background: linear-gradient(145deg, #7ae582, #2ec4b6);
+            color: #073b3a;
+            box-shadow:
+                0 8px 16px rgba(46, 196, 182, 0.35),
+                inset 0 4px 8px rgba(224, 255, 232, 0.9),
+                inset 0 -5px 10px rgba(21, 138, 126, 0.45);
+        }
+
+        .clay-btn-purple {
+            background: linear-gradient(145deg, #b388ff, #7c4dff);
+            color: #ffffff;
+            box-shadow:
+                0 8px 16px rgba(124, 77, 255, 0.38),
+                inset 0 4px 8px rgba(235, 224, 255, 0.85),
+                inset 0 -5px 10px rgba(74, 28, 196, 0.45);
+        }
+
+        .clay-dock-item {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(232, 240, 255, 0.9));
+            border-radius: 18px;
+            border: 2px solid #ffffff;
+            box-shadow:
+                0 6px 12px rgba(8, 6, 34, 0.3),
+                inset 0 3px 6px rgba(255, 255, 255, 1),
+                inset 0 -4px 8px rgba(168, 190, 235, 0.45);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .clay-dock-item.active {
+            background: linear-gradient(145deg, #fff5cc, #ffe07d);
+            border-color: #ffae00;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow:
+                0 10px 18px rgba(255, 174, 0, 0.45),
+                inset 0 3px 8px rgba(255, 255, 255, 1),
+                inset 0 -4px 8px rgba(235, 152, 0, 0.4);
+        }
+
+        .kid-subtitle-text {
+            font-family: var(--font-display);
+            color: #ffffff;
+            -webkit-text-stroke: 2px #111111;
+            paint-order: stroke fill;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .karaoke-word {
+            position: relative;
+            display: inline-block;
+            color: #ffffff;
+            -webkit-text-stroke: 2px #111111;
+            paint-order: stroke fill;
+            transition: transform 0.14s ease;
+        }
+
+        .karaoke-word.is-speaking {
+            transform: scale(1.06);
+        }
+
+        .karaoke-word::after {
+            content: attr(data-word);
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #ffe600;
+            -webkit-text-stroke: 2px #111111;
+            paint-order: stroke fill;
+            clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0);
+            pointer-events: none;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .font-display {
+            font-family: var(--font-display);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Area Render 3D Utama -->
+    <div id="canvas-container"></div>
+
+    <!-- Layar Pembuka Claymorphism -->
+    <div id="welcome-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-indigo-950/65 backdrop-blur-md">
+        <div class="clay-card max-w-md w-full p-6 sm:p-8 text-center animate-pop">
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-amber-300 via-orange-400 to-pink-500 p-2 shadow-lg animate-float flex items-center justify-center border-4 border-white">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="32" fill="#FFD166"/>
+                    <ellipse cx="50" cy="52" rx="46" ry="13" fill="none" stroke="#FF6B9D" stroke-width="7" stroke-linecap="round" transform="rotate(-18 50 50)"/>
+                    <circle cx="40" cy="45" r="4.5" fill="#2B2D42"/>
+                    <circle cx="60" cy="45" r="4.5" fill="#2B2D42"/>
+                    <circle cx="38.5" cy="43.5" r="1.6" fill="#FFFFFF"/>
+                    <circle cx="58.5" cy="43.5" r="1.6" fill="#FFFFFF"/>
+                    <ellipse cx="33" cy="53" rx="5" ry="3" fill="#FF8FA3" opacity="0.8"/>
+                    <ellipse cx="67" cy="53" rx="5" ry="3" fill="#FF8FA3" opacity="0.8"/>
+                    <path d="M 43 55 Q 50 63 57 55" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-indigo-950 mb-2 leading-tight">
+                Petualangan Tata Surya &amp; Galaksi 3D
+            </h1>
+            <p class="text-indigo-800 text-sm sm:text-base font-bold mb-6 leading-relaxed">
+                Yuk terbang menjelajahi planet-planet lucu, astronot cilik, satelit, dan bintang berkilau di dalam Galaksi Bima Sakti!
+            </p>
+            <button id="btn-start-game" class="clay-btn clay-btn-amber w-full py-4 px-6 text-xl flex items-center justify-center gap-3">
+                <svg viewBox="0 0 36 36" class="w-7 h-7">
+                    <circle cx="18" cy="18" r="16" fill="#FFF3B0"/>
+                    <path d="M14 11 L26 18 L14 25 Z" fill="#E85D04" stroke="#E85D04" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+                <span>Mulai Bermain!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Antarmuka HUD Game -->
+    <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4 opacity-0 transition-opacity duration-500">
+
+        <!-- Bar Atas: Mode Bermain, Skor Bintang, Suara, & Tentang Aplikasi -->
+        <div class="flex items-center justify-between gap-2 w-full">
+            <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-mode-explore" class="clay-btn clay-btn-sky px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-base flex items-center gap-1.5 sm:gap-2">
+                    <svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0">
+                        <circle cx="14" cy="14" r="9" fill="#FFF" stroke="#05333d" stroke-width="3"/>
+                        <line x1="21" y1="21" x2="28" y2="28" stroke="#05333d" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                    <span>Jelajah</span>
+                </button>
+                <button id="btn-mode-quiz" class="clay-btn clay-pill px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-base font-display font-bold text-indigo-900 flex items-center gap-1.5 sm:gap-2">
+                    <svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0">
+                        <circle cx="16" cy="16" r="13" fill="#FF6B9D"/>
+                        <path d="M12.5 12 C12.5 9.5 19.5 9.5 19.5 12.5 C19.5 15 16 15.5 16 18" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="16" cy="22.5" r="1.8" fill="#FFF"/>
+                    </svg>
+                    <span>Tebak Yuk!</span>
+                </button>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+                <div class="clay-pill px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5" title="Bintang Hadiah">
+                    <svg viewBox="0 0 32 32" class="w-5 h-5 sm:w-6 sm:h-6">
+                        <path d="M16 3 L19.8 11.2 L28.8 12.2 L22.1 18.3 L23.9 27.2 L16 22.7 L8.1 27.2 L9.9 18.3 L3.2 12.2 L12.2 11.2 Z" fill="#FFB703" stroke="#FB8500" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                    <span id="star-count" class="font-display font-bold text-sm sm:text-lg text-amber-700">0</span>
+                </div>
+
+                <button id="btn-toggle-audio" class="clay-pill w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-indigo-900" title="Suara Narator">
+                    <svg id="icon-sound-on" viewBox="0 0 32 32" class="w-5 h-5 sm:w-6 sm:h-6">
+                        <path d="M6 12 H11 L18 6 V26 L11 20 H6 Z" fill="#4361EE" stroke="#3A0CA3" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M22 11 C24.5 13.5 24.5 18.5 22 21" fill="none" stroke="#4361EE" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M25.5 8 C29.5 12 29.5 20 25.5 24" fill="none" stroke="#4CC9F0" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <svg id="icon-sound-off" viewBox="0 0 32 32" class="w-5 h-5 sm:w-6 sm:h-6 hidden">
+                        <path d="M6 12 H11 L18 6 V26 L11 20 H6 Z" fill="#94A3B8" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+                        <line x1="22" y1="12" x2="28" y2="20" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="28" y1="12" x2="22" y2="20" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </button>
+
+                <button id="btn-fullscreen" class="clay-pill w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-indigo-900" title="Layar Penuh">
+                    <svg id="icon-fs-enter" viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5">
+                        <path d="M6 12 V6 H12 M20 6 H26 V12 M26 20 V26 H20 M12 26 H6 V20" fill="none" stroke="#312E81" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <svg id="icon-fs-exit" viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5 hidden">
+                        <path d="M12 6 V12 H6 M26 12 H20 V6 M20 26 V20 H26 M6 20 H12 V26" fill="none" stroke="#312E81" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+
+                <button id="btn-about" class="clay-btn clay-btn-amber px-3 py-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm flex items-center gap-1.5" title="Tentang Aplikasi">
+                    <svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0">
+                        <circle cx="16" cy="16" r="13" fill="#FFF3B0" stroke="#4a2500" stroke-width="2.5"/>
+                        <circle cx="16" cy="10.5" r="2" fill="#4a2500"/>
+                        <line x1="16" y1="15" x2="16" y2="22.5" stroke="#4a2500" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="hidden sm:inline">Tentang</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner Mode Tebak Planet -->
+        <div id="quiz-banner" class="hidden pointer-events-auto mx-auto mt-2 max-w-md w-full clay-card p-3 sm:p-3.5 text-center animate-pop">
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="text-left flex-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 font-display text-[11px] font-bold mb-0.5">
+                        Ayo Cari Benda Langit Ini!
+                    </span>
+                    <p id="quiz-prompt-text" class="font-display text-sm sm:text-base font-bold text-indigo-950 leading-snug">
+                        Ketuk planet yang berwarna merah menyala!
+                    </p>
+                </div>
+                <button id="btn-repeat-quiz" class="clay-btn clay-btn-amber w-11 h-11 flex items-center justify-center flex-shrink-0" title="Dengar Petunjuk Lagi">
+                    <svg viewBox="0 0 32 32" class="w-5 h-5">
+                        <path d="M16 6 A10 10 0 1 1 7.5 21" fill="none" stroke="#4a2500" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M16 2 L21 6.5 L16 11 Z" fill="#4a2500"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Tengah: Tombol Kontrol Zoom & Reset Kamera -->
+        <div class="my-auto ml-auto pointer-events-auto flex flex-col gap-2">
+            <button id="btn-zoom-in" class="clay-pill w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-indigo-900" title="Perbesar (Zoom In)">
+                <svg viewBox="0 0 32 32" class="w-5 h-5 sm:w-6 sm:h-6">
+                    <line x1="16" y1="8" x2="16" y2="24" stroke="#312E81" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="8" y1="16" x2="24" y2="16" stroke="#312E81" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <button id="btn-zoom-out" class="clay-pill w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-indigo-900" title="Perkecil (Zoom Out)">
+                <svg viewBox="0 0 32 32" class="w-5 h-5 sm:w-6 sm:h-6">
+                    <line x1="8" y1="16" x2="24" y2="16" stroke="#312E81" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <button id="btn-reset-view" class="clay-pill w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-indigo-900" title="Lihat Semua Tata Surya & Galaksi">
+                <svg viewBox="0 0 32 32" class="w-5 h-5 sm:w-6 sm:h-6">
+                    <circle cx="16" cy="16" r="5" fill="#F59E0B"/>
+                    <ellipse cx="16" cy="16" rx="13" ry="6" fill="none" stroke="#4F46E5" stroke-width="2.5" transform="rotate(-25 16 16)"/>
+                    <ellipse cx="16" cy="16" rx="13" ry="6" fill="none" stroke="#EC4899" stroke-width="2.5" transform="rotate(25 16 16)"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Area Bawah: Tombol Aksi Kiri-Kanan Sejajar dengan Subtitle, & Menu Objek Lengkap -->
+        <div class="w-full flex flex-col items-center gap-1.5">
+            <div class="w-full flex items-end justify-between gap-2 px-0.5">
+                <!-- Pojok Kiri Bawah: Label Objek Aktif -->
+                <div id="left-action-group" class="hidden pointer-events-auto flex-shrink-0 flex flex-col items-start gap-1 animate-pop">
+                    <div class="clay-pill px-2.5 py-1.5 flex items-center gap-1.5">
+                        <div id="active-planet-badge" class="w-5 h-5 flex items-center justify-center flex-shrink-0"></div>
+                        <span id="active-planet-title" class="font-display text-xs sm:text-sm font-bold text-indigo-950 max-w-[95px] sm:max-w-[155px] truncate">Bumi</span>
+                        <button id="btn-close-info" class="w-5 h-5 rounded-full bg-slate-200/80 hover:bg-rose-200 flex items-center justify-center text-slate-600 ml-0.5" title="Tutup Fokus">
+                            <svg viewBox="0 0 24 24" class="w-3 h-3">
+                                <line x1="6" y1="6" x2="18" y2="18" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="18" y1="6" x2="6" y2="18" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subtitle Narasi Tanpa Kotak di Tengah Bawah (Sejajar Tombol Kiri & Kanan) -->
+                <div id="narration-subtitle" class="hidden pointer-events-none flex-1 min-w-0 px-1 sm:px-3 text-center">
+                    <p id="narration-subtitle-text" class="kid-subtitle-text text-xs sm:text-base md:text-lg font-bold leading-snug tracking-wide"></p>
+                </div>
+
+                <!-- Pojok Kanan Bawah: Tombol Fakta Seru di Atas Tombol Dengar Lagi -->
+                <div id="right-action-group" class="hidden pointer-events-auto flex-shrink-0 flex flex-col items-end gap-1.5 animate-pop">
+                    <button id="btn-fun-fact" class="clay-btn clay-btn-mint py-1.5 px-2.5 sm:px-3.5 text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 flex-shrink-0">
+                            <circle cx="12" cy="10" r="6" fill="#FFF3B0" stroke="#073b3a" stroke-width="2"/>
+                            <line x1="9" y1="19" x2="15" y2="19" stroke="#073b3a" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                        <span>Fakta Seru!</span>
+                    </button>
+                    <button id="btn-speak-again" class="clay-btn clay-btn-purple py-1.5 px-2.5 sm:px-3.5 text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 flex-shrink-0">
+                            <path d="M5 9 H9 L14 5 V19 L9 15 H5 Z" fill="#FFF"/>
+                            <path d="M17 8 C19 10 19 14 17 16" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                        <span>Dengar Lagi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dock Navigasi Objek Tata Surya & Galaksi Lengkap -->
+            <div id="celestial-dock" class="pointer-events-auto w-full max-w-5xl flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 px-1.5">
+            </div>
+        </div>
+    </div>
+
+    <!-- Jendela Pop-up Tentang Aplikasi -->
+    <div id="about-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-indigo-950/65 backdrop-blur-md">
+        <div class="clay-card max-w-md w-full p-6 sm:p-7 text-center animate-pop relative">
+            <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 p-2 shadow-lg flex items-center justify-center border-4 border-white">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="30" fill="#FFD166"/>
+                    <ellipse cx="50" cy="52" rx="44" ry="12" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" transform="rotate(-18 50 50)"/>
+                    <circle cx="40" cy="45" r="4" fill="#1E293B"/>
+                    <circle cx="60" cy="45" r="4" fill="#1E293B"/>
+                    <path d="M 43 55 Q 50 62 57 55" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-indigo-950 mb-1.5">
+                Tentang Aplikasi
+            </h2>
+            <p class="text-indigo-900/90 text-xs sm:text-sm font-bold leading-relaxed mb-4">
+                <strong>Petualangan Tata Surya &amp; Galaksi 3D</strong> adalah permainan edukasi interaktif bergaya <em>claymation</em> yang dirancang khusus untuk mengenalkan planet-planet, matahari, satelit, astronot, dan galaksi kepada anak balita dengan cara yang menyenangkan.
+            </p>
+
+            <div class="rounded-2xl bg-indigo-50/90 border-2 border-indigo-200/80 p-3.5 mb-5">
+                <p class="font-display text-sm sm:text-base font-bold text-indigo-950 mb-1">
+                    Dibuat oleh Adnan Jogja
+                </p>
+                <p class="text-xs sm:text-sm font-bold text-indigo-700 mb-3">
+                    Instagram &amp; Threads: <span class="text-pink-600 font-extrabold">@adnanjogja</span>
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <a href="https://instagram.com/adnanjogja" target="_blank" rel="noopener noreferrer" class="clay-btn clay-btn-pink px-3.5 py-1.5 text-xs sm:text-sm inline-flex items-center gap-1.5">
+                        <span>Instagram</span>
+                    </a>
+                    <a href="https://threads.net/@adnanjogja" target="_blank" rel="noopener noreferrer" class="clay-btn clay-btn-sky px-3.5 py-1.5 text-xs sm:text-sm inline-flex items-center gap-1.5">
+                        <span>Threads</span>
+                    </a>
+                    <button id="btn-copy-social" class="clay-btn clay-pill px-3.5 py-1.5 text-xs sm:text-sm font-display font-bold text-indigo-900">
+                        Salin @adnanjogja
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-close-about" class="clay-btn clay-btn-amber w-full py-3 px-6 text-base sm:text-lg">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Umpan Balik Ceria -->
+    <div id="feedback-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 transform scale-90">
+        <div class="clay-card px-6 py-3 text-center border-4 border-amber-300">
+            <p id="feedback-toast-text" class="font-display text-lg sm:text-xl font-bold text-indigo-950">
+                Hebat Sekali!
+            </p>
+        </div>
+    </div>
+
+    <!-- Muat Three.js dari CDN dengan cadangan otomatis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        (function ensureThreeAndBoot() {
+            function startApp() {
+                if (typeof window.THREE === 'undefined') {
+                    const fallbackScript = document.createElement('script');
+                    fallbackScript.src = 'https://unpkg.com/three@0.128.0/build/three.min.js';
+                    fallbackScript.onload = initSpaceGame;
+                    document.head.appendChild(fallbackScript);
+                } else {
+                    initSpaceGame();
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startApp);
+            } else {
+                startApp();
+            }
+        })();
+
+        function initSpaceGame() {
+            const THREE = window.THREE;
+            if (!THREE) return;
+
+            // Polyfill THREE.CapsuleGeometry untuk kompatibilitas penuh dengan Three.js r128
+            if (!THREE.CapsuleGeometry) {
+                THREE.CapsuleGeometry = function(radius = 1, length = 1, capSegments = 8, radialSegments = 16) {
+                    const points = [];
+                    const halfLen = length * 0.5;
+                    const steps = Math.max(4, capSegments);
+                    for (let i = 0; i <= steps; i++) {
+                        const a = -Math.PI / 2 + (i / steps) * (Math.PI / 2);
+                        points.push(new THREE.Vector2(Math.cos(a) * radius, -halfLen + Math.sin(a) * radius));
+                    }
+                    for (let i = 0; i <= steps; i++) {
+                        const a = (i / steps) * (Math.PI / 2);
+                        points.push(new THREE.Vector2(Math.cos(a) * radius, halfLen + Math.sin(a) * radius));
+                    }
+                    const geom = new THREE.LatheGeometry(points, Math.max(8, radialSegments));
+                    geom.computeVertexNormals();
+                    return geom;
+                };
+            }
+
+            // =========================================================================
+            // 1. MESIN AUDIO SINTETIS & NARATOR ANAK RAMAH BALITA (id-ID)
+            // =========================================================================
+            class KidAudioSystem {
+                constructor() {
+                    this.enabled = true;
+                    this.ctx = null;
+                    this.speechGen = 0;
+                    this.indonesianVoice = null;
+                    this.initVoices();
+                }
+
+                initVoices() {
+                    if (!('speechSynthesis' in window)) return;
+                    const loadVoices = () => {
+                        try {
+                            const voices = window.speechSynthesis.getVoices();
+                            this.indonesianVoice =
+                                voices.find(v => v.lang.toLowerCase().includes('id') && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('gadis') || v.name.toLowerCase().includes('damayanti'))) ||
+                                voices.find(v => v.lang.toLowerCase().includes('id')) ||
+                                null;
+                        } catch (e) {}
+                    };
+                    loadVoices();
+                    window.speechSynthesis.onvoiceschanged = loadVoices;
+                }
+
+                unlock() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume();
+                        }
+                    } catch (e) {}
+                }
+
+                playTone(freq, duration = 0.25, type = 'sine', delay = 0, gainVal = 0.16) {
+                    if (!this.enabled) return;
+                    try {
+                        this.unlock();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime + delay;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + duration + 0.03);
+                    } catch (e) {}
+                }
+
+                playPop() {
+                    this.playTone(523.25, 0.14, 'sine', 0, 0.18);
+                    this.playTone(783.99, 0.18, 'triangle', 0.06, 0.14);
+                }
+
+                playSparkle() {
+                    const notes = [587.33, 739.99, 880, 1174.66];
+                    notes.forEach((n, idx) => {
+                        this.playTone(n, 0.28, 'sine', idx * 0.07, 0.14);
+                    });
+                }
+
+                playGentleBoing() {
+                    if (!this.enabled) return;
+                    try {
+                        this.unlock();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(320, now);
+                        osc.frequency.exponentialRampToValueAtTime(210, now + 0.25);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.3);
+                    } catch (e) {}
+                }
+
+                speak(text) {
+                    if (typeof initKaraokeSubtitle === 'function') {
+                        initKaraokeSubtitle(text);
+                    }
+                    if (!this.enabled || !('speechSynthesis' in window)) {
+                        if (typeof startFallbackKaraokeSwipe === 'function') {
+                            startFallbackKaraokeSwipe(text);
+                        }
+                        return;
+                    }
+                    this.speechGen++;
+                    const currentGen = this.speechGen;
+
+                    try {
+                        window.speechSynthesis.cancel();
+                    } catch (e) {}
+
+                    const sentenceItems = [];
+                    const regex = /[^.!?]+[.!?]*/g;
+                    let match;
+                    while ((match = regex.exec(text)) !== null) {
+                        const raw = match[0];
+                        const trimmed = raw.trim();
+                        if (trimmed) {
+                            const leadingSpaces = raw.indexOf(trimmed);
+                            sentenceItems.push({
+                                text: trimmed,
+                                startOffset: match.index + leadingSpaces,
+                                length: trimmed.length
+                            });
+                        }
+                    }
+
+                    if (sentenceItems.length === 0) return;
+
+                    setTimeout(() => {
+                        if (currentGen !== this.speechGen || !this.enabled) return;
+                        sentenceItems.forEach((item, idx) => {
+                            try {
+                                const utter = new SpeechSynthesisUtterance(item.text);
+                                utter.lang = 'id-ID';
+                                if (this.indonesianVoice) {
+                                    utter.voice = this.indonesianVoice;
+                                }
+                                utter.pitch = 1.24;
+                                utter.rate = 0.96;
+                                utter.volume = 1.0;
+
+                                utter.onstart = () => {
+                                    if (currentGen === this.speechGen && typeof syncKaraokeSegment === 'function') {
+                                        syncKaraokeSegment(item.startOffset, item.length);
+                                    }
+                                };
+
+                                utter.onboundary = (ev) => {
+                                    if (currentGen === this.speechGen && ev.name === 'word' && typeof updateKaraokeBoundary === 'function') {
+                                        updateKaraokeBoundary(item.startOffset + (ev.charIndex || 0));
+                                    }
+                                };
+
+                                utter.onend = () => {
+                                    if (currentGen !== this.speechGen) return;
+                                    if (typeof finishKaraokeSegment === 'function') {
+                                        finishKaraokeSegment(item.startOffset + item.length);
+                                    }
+                                    if (idx === sentenceItems.length - 1 && typeof hideNarrationSubtitle === 'function') {
+                                        hideNarrationSubtitle(1300);
+                                    }
+                                };
+
+                                window.speechSynthesis.speak(utter);
+                            } catch (e) {}
+                        });
+                    }, 70);
+                }
+
+                stopSpeech() {
+                    this.speechGen++;
+                    if (typeof hideNarrationSubtitle === 'function') {
+                        hideNarrationSubtitle(0);
+                    }
+                    try {
+                        if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            const audio = new KidAudioSystem();
+
+            // =========================================================================
+            // 2. DATA EDUKASI TATA SURYA & GALAKSI UNTUK BALITA (GERAKAN SLOW & TENANG)
+            // =========================================================================
+            const CELESTIAL_DATA = [
+                {
+                    id: 'sun',
+                    name: 'Matahari',
+                    category: 'Bintang Pusat',
+                    color: '#F59E0B',
+                    radius: 4.8,
+                    orbitRadius: 0,
+                    orbitSpeed: 0,
+                    rotSpeed: 0.0014,
+                    quizHint: 'Aku bintang raksasa berwarna emas hangat yang bersinar terang di tengah Tata Surya!',
+                    intro: 'Halo! Aku Matahari! Aku adalah bintang raksasa berwarna emas hangat yang menyinari semua planet di Tata Surya.',
+                    facts: [
+                        'Matahari sangat besar! Lebih dari satu juta Bumi bisa masuk ke dalam perut Matahari.',
+                        'Permukaanku bergolak seperti butiran emas panas dan kadang punya bintik-bintik gelap kecil bernama bintik matahari.',
+                        'Cahaya Matahari membantu bunga mekar, menghangatkan tubuh kita, dan membuat siang hari jadi terang benderang.'
+                    ]
+                },
+                {
+                    id: 'mercury',
+                    name: 'Merkurius',
+                    category: 'Planet Pertama',
+                    color: '#8E8D8A',
+                    radius: 1.05,
+                    orbitRadius: 8.5,
+                    orbitSpeed: 0.0024,
+                    rotSpeed: 0.003,
+                    quizHint: 'Aku planet terkecil berwarna abu-abu penuh kawah yang berlari paling dekat dengan Matahari!',
+                    intro: 'Hai! Aku Merkurius! Aku planet berbatu berwarna abu-abu perak yang paling kecil dan paling dekat dengan Matahari.',
+                    facts: [
+                        'Wajahku penuh kawah bulat seperti mangkuk batu karena sering tertabrak batuan luar angkasa sejak dulu.',
+                        'Aku berlari mengelilingi Matahari paling cepat di antara semua teman planetku!',
+                        'Di siang hari aku sangat panas karena dekat Matahari, tapi saat malam tiba aku jadi dingin sekali.'
+                    ]
+                },
+                {
+                    id: 'venus',
+                    name: 'Venus',
+                    category: 'Planet Kedua',
+                    color: '#E0A958',
+                    radius: 1.45,
+                    orbitRadius: 12.2,
+                    orbitSpeed: 0.0019,
+                    rotSpeed: -0.0022,
+                    quizHint: 'Aku planet kembaran Bumi yang diselimuti awan tebal berwarna krem keemasan!',
+                    intro: 'Halo! Aku Venus! Aku diselimuti awan tebal berwarna krem keemasan dan bersinar paling terang seperti bintang kejora.',
+                    facts: [
+                        'Selimut awanku yang tebal berwarna krem keemasan memerangkap panas sehingga aku menjadi planet paling panas!',
+                        'Ukuran tubuhku hampir sama besar dengan Bumi, jadi kami sering disebut planet kembar!',
+                        'Aku berputar ke arah yang berlawanan dengan planet-planet lain, unik sekali ya!'
+                    ]
+                },
+                {
+                    id: 'earth',
+                    name: 'Bumi',
+                    category: 'Planet Ketiga',
+                    color: '#0284C7',
+                    radius: 1.6,
+                    orbitRadius: 16.5,
+                    orbitSpeed: 0.0015,
+                    rotSpeed: 0.0035,
+                    quizHint: 'Aku planet biru-hijau dengan awan putih tempat tinggal kita semua, hewan lucu, dan bunga-bunga!',
+                    intro: 'Halo sahabat kecil! Aku Bumi, rumah kita semua yang punya lautan biru, benua hijau, dan awan putih.',
+                    facts: [
+                        'Sebagian besar tubuhku tertutup air laut biru yang luas, tempat ikan dan paus berenang.',
+                        'Aku punya benua hijau, gurun pasir keemasan, dan topi salju putih di kutub utara serta selatan.',
+                        'Aku punya selimut udara segar sehingga manusia, kucing, burung, dan pohon bisa bernapas dengan nyaman.'
+                    ]
+                },
+                {
+                    id: 'moon',
+                    name: 'Bulan',
+                    category: 'Satelit Bumi',
+                    color: '#94A3B8',
+                    radius: 0.72,
+                    orbitRadius: 2.9,
+                    orbitSpeed: 0.0055,
+                    rotSpeed: 0.004,
+                    parentId: 'earth',
+                    quizHint: 'Aku sahabat setia Bumi berwarna abu-abu perak yang menemanimu di malam hari!',
+                    intro: 'Hai! Aku Bulan! Aku batuan bulat berwarna abu-abu perak yang selalu menemani Bumi berkeliling.',
+                    facts: [
+                        'Bercak-bercak abu-abu gelap di wajahku adalah dataran batu basal luas yang disebut lautan bulan.',
+                        'Aku tidak punya cahaya sendiri, sinarku adalah pantulan cahaya hangat dari Matahari.',
+                        'Astronot pernah berkunjung dan meninggalkan jejak kaki di atas debu abu-abuku yang halus!'
+                    ]
+                },
+                {
+                    id: 'mars',
+                    name: 'Mars',
+                    category: 'Planet Keempat',
+                    color: '#DC2626',
+                    radius: 1.25,
+                    orbitRadius: 21.2,
+                    orbitSpeed: 0.0012,
+                    rotSpeed: 0.0032,
+                    quizHint: 'Aku dijuluki Si Planet Merah karena tanah dan pasirku berwarna merah karat!',
+                    intro: 'Halo! Aku Mars, si Planet Merah! Tanah dan pasirku berwarna merah karat karena mengandung besi.',
+                    facts: [
+                        'Aku punya gunung berapi paling tinggi di seluruh Tata Surya, namanya Gunung Olympus!',
+                        'Di Mars ada robot-robot penjelajah pintar yang berjalan-jalan mengambil foto batuan merah.',
+                        'Sama seperti Bumi, aku juga punya topi es putih di kutub utara dan selatanku.'
+                    ]
+                },
+                {
+                    id: 'asteroid',
+                    name: 'Sabuk Asteroid',
+                    category: 'Batu Antariksa',
+                    color: '#92400E',
+                    radius: 1.05,
+                    orbitRadius: 23.8,
+                    orbitSpeed: 0.0010,
+                    rotSpeed: 0.0035,
+                    quizHint: 'Kami kumpulan batu-batu antariksa berbatu abu-abu kecokelatan di antara planet Mars dan Jupiter!',
+                    intro: 'Halo! Kami Sabuk Asteroid! Kami adalah kumpulan batu-batu luar angkasa yang mengelilingi Matahari di antara Mars dan Jupiter.',
+                    facts: [
+                        'Sabuk Asteroid tinggal di jalur khusus yang terletak di antara planet Mars dan raksasa Jupiter!',
+                        'Bentuk kami berbenjol-benjol seperti kentang berbatu dan penuh kawah kecil.',
+                        'Asteroid paling besar di sabuk kami bernama Ceres, saking besarnya ia juga disebut planet kerdil!'
+                    ]
+                },
+                {
+                    id: 'jupiter',
+                    name: 'Jupiter',
+                    category: 'Planet Kelima',
+                    color: '#D97706',
+                    radius: 2.85,
+                    orbitRadius: 28.0,
+                    orbitSpeed: 0.00088,
+                    rotSpeed: 0.0048,
+                    quizHint: 'Aku planet raksasa terbesar dengan garis awan krem-cokelat dan Bintik Merah Besar!',
+                    intro: 'Waaah, halo! Aku Jupiter, planet paling besar di Tata Surya dengan garis-garis awan krem dan cokelat karamel!',
+                    facts: [
+                        'Aku memiliki Bintik Merah Besar yang sebenarnya adalah badai angin berputar raksasa selama ratusan tahun!',
+                        'Tubuhku terbuat dari gas yang lembut, jadi tidak ada tanah keras untuk dipijak.',
+                        'Aku punya puluhan bulan yang menari mengelilingiku seperti keluarga besar.'
+                    ]
+                },
+                {
+                    id: 'saturn',
+                    name: 'Saturnus',
+                    category: 'Planet Keenam',
+                    color: '#F59E0B',
+                    radius: 2.35,
+                    orbitRadius: 36.0,
+                    orbitSpeed: 0.00068,
+                    rotSpeed: 0.0042,
+                    quizHint: 'Aku planet kuning keemasan lembut yang memakai cincin es berlapis-lapis di pinggangku!',
+                    intro: 'Hai! Aku Saturnus! Lihat deh, aku memakai cincin es dan debu keemasan yang megah di sekeliling tubuhku.',
+                    facts: [
+                        'Cincinku terbuat dari jutaan potongan es dan batu berkilau yang tersusun berlapis-lapis dengan celah indah di tengahnya.',
+                        'Meskipun tubuhku sangat besar, aku sangat ringan seperti bola pelampung raksasa!',
+                        'Aku adalah planet terbesar kedua setelah sahabatku Jupiter.'
+                    ]
+                },
+                {
+                    id: 'uranus',
+                    name: 'Uranus',
+                    category: 'Planet Ketujuh',
+                    color: '#06B6D4',
+                    radius: 1.85,
+                    orbitRadius: 43.2,
+                    orbitSpeed: 0.00052,
+                    rotSpeed: 0.0036,
+                    quizHint: 'Aku planet es berwarna biru-toska muda yang berputar miring seperti bola menggelinding!',
+                    intro: 'Halo! Aku Uranus! Warnaku biru-toska sejuk seperti es dan aku suka berputar miring ke samping!',
+                    facts: [
+                        'Aku berputar miring hampir sembilan puluh derajat seperti bola yang sedang menggelinding di lantai!',
+                        'Warnaku biru-toska lembut karena ada gas metana dingin di lapisan awanku.',
+                        'Aku juga punya cincin tipis keperakan yang berdiri tegak mengelilingi tubuhku.'
+                    ]
+                },
+                {
+                    id: 'neptune',
+                    name: 'Neptunus',
+                    category: 'Planet Kedelapan',
+                    color: '#1D4ED8',
+                    radius: 1.8,
+                    orbitRadius: 49.8,
+                    orbitSpeed: 0.00042,
+                    rotSpeed: 0.0036,
+                    quizHint: 'Aku planet es berwarna biru tua kobalt yang letaknya paling jauh dari Matahari!',
+                    intro: 'Halo! Aku Neptunus! Aku planet biru kobalt yang tinggal paling jauh dari Matahari.',
+                    facts: [
+                        'Karena sangat jauh dari Matahari, udaraku sangat dingin dan angin bertiup paling kencang di Tata Surya.',
+                        'Warnaku biru tua cerah dengan goresan awan es putih tipis yang melesat cepat.',
+                        'Aku butuh waktu sangat lama untuk berkeliling satu putaran penuh mengitari Matahari.'
+                    ]
+                },
+                {
+                    id: 'pluto',
+                    name: 'Pluto',
+                    category: 'Planet Kerdil',
+                    color: '#B45309',
+                    radius: 0.85,
+                    orbitRadius: 55.8,
+                    orbitSpeed: 0.00034,
+                    rotSpeed: 0.0026,
+                    quizHint: 'Aku planet kerdil mungil berwarna cokelat karamel yang punya dataran es berbentuk hati di perutku!',
+                    intro: 'Hai! Aku Pluto! Aku planet kerdil mungil yang punya dataran es krem berbentuk hati di permukaan tubuhku!',
+                    facts: [
+                        'Di permukaan esku ada dataran luas berwarna krem cerah berbentuk hati bernama Tombaugh Regio.',
+                        'Di dekat bagian bawahku juga ada sabuk gelap berwarna cokelat tua yang unik.',
+                        'Aku tinggal jauh di ujung Tata Surya bersama teman-teman es kecil lainnya.'
+                    ]
+                },
+                {
+                    id: 'astronaut',
+                    name: 'Astronot Cilik',
+                    category: 'Penjelajah Angkasa',
+                    color: '#F97316',
+                    radius: 0.50,
+                    orbitRadius: 0,
+                    orbitSpeed: 0,
+                    rotSpeed: 0,
+                    quizHint: 'Aku penjelajah berani berbaju putih-oranye antariksa yang melayang melambai di dekat Bumi!',
+                    intro: 'Halo teman! Aku Astronot Cilik! Aku melayang di luar angkasa memakai baju antariksa putih hangat.',
+                    facts: [
+                        'Di luar angkasa tidak ada udara, jadi astronot memakai helm kaca dan ransel oksigen untuk bernapas.',
+                        'Karena tidak ada gravitasi yang menarik ke bawah, aku bisa melayang bebas seperti terbang!',
+                        'Baju antariksa putih melindungiku dari panas Matahari dan dinginnya ruang angkasa.'
+                    ]
+                },
+                {
+                    id: 'satellite',
+                    name: 'Satelit',
+                    category: 'Satelit Buatan Bumi',
+                    color: '#F59E0B',
+                    radius: 0.50,
+                    orbitRadius: 3.65,
+                    orbitSpeed: 0.0042,
+                    rotSpeed: 0.003,
+                    parentId: 'earth',
+                    quizHint: 'Aku robot pintar berlapis emas dengan sayap panel surya biru yang mengorbit sejajar dengan Bulan!',
+                    intro: 'Bip-bip! Aku Satelit! Aku mengorbit sejajar dengan Bulan mengelilingi Bumi membantu mengirim sinyal.',
+                    facts: [
+                        'Aku mengorbit Bumi pada bidang yang sejajar dengan sahabatku Bulan tanpa pernah bertabrakan!',
+                        'Sayap panel surya biruku menangkap cahaya Matahari untuk diubah menjadi tenaga listrik.',
+                        'Berkat satelit, ayah dan ibu bisa melihat peta jalan dan prakiraan hujan di ponsel.'
+                    ]
+                },
+                {
+                    id: 'comet',
+                    name: 'Komet Es',
+                    category: 'Benda Langit',
+                    color: '#0EA5E9',
+                    radius: 0.55,
+                    orbitRadius: 0,
+                    orbitSpeed: 0,
+                    rotSpeed: 0,
+                    quizHint: 'Aku bola salju berbatu angkasa yang punya ekor cahaya biru dan emas panjang berkilau!',
+                    intro: 'Wuuush! Aku Komet! Aku bola es dan debu antariksa yang punya ekor cahaya panjang cantik!',
+                    facts: [
+                        'Setiap kali aku terbang mendekati Matahari, es di tubuhku menguap dan membentuk ekor biru serta ekor debu emas.',
+                        'Ekor cahayaku selalu menunjuk menjauh dari Matahari karena tertiup angin surya!',
+                        'Aku berkeliling melewati planet-planet dari tepi Tata Surya yang sangat dingin.'
+                    ]
+                },
+                {
+                    id: 'meteor',
+                    name: 'Meteor',
+                    category: 'Batu Meteoroid',
+                    color: '#F97316',
+                    radius: 0.58,
+                    orbitRadius: 0,
+                    orbitSpeed: 0,
+                    rotSpeed: 0,
+                    quizHint: 'Aku batu antariksa berapi oranye keemasan yang melesat di orbit lonjong dengan ekor cahaya di belakang kepalaku!',
+                    intro: 'Wuuush! Aku Meteor! Aku batu luar angkasa yang meluncur mengelilingi Matahari di lintasan orbit lonjong dengan ekor cahaya di belakang kepalaku!',
+                    facts: [
+                        'Ekor cahayaku selalu membentang tepat di belakang kepalaku mengikuti arah lintasan terbangku!',
+                        'Saat aku melintas paling dekat dengan Matahari, tarikannya membuatku meluncur lebih cepat di jalur orbitku.',
+                        'Ketika remah-remah meteoroid masuk ke udara Bumi, mereka menyala terang dan sering disebut bintang jatuh!'
+                    ]
+                },
+                {
+                    id: 'ufo',
+                    name: 'Pesawat UFO',
+                    category: 'Tamu Antariksa',
+                    color: '#7C3AED',
+                    radius: 0.50,
+                    orbitRadius: 0,
+                    orbitSpeed: 0,
+                    rotSpeed: 0,
+                    quizHint: 'Aku piring terbang ungu lucu dengan pilot hijau yang suka berpindah-pindah tempat secara acak!',
+                    intro: 'Wiiiuuu! Aku Pesawat UFO! Aku suka melesat berpindah-pindah tempat menjelajahi sudut Tata Surya!',
+                    facts: [
+                        'Pesawat UFO-ku bisa meluncur zig-zag dan berpindah dari satu planet ke planet lain dengan cepat!',
+                        'Di dalam kubah kaca beningku ada sahabat alien hijau kecil yang ramah dan suka melambai.',
+                        'Lampu-lampu kecil di pinggir piring terbangku berkedip menerangi gelapnya angkasa.'
+                    ]
+                },
+                {
+                    id: 'galaxy',
+                    name: 'Galaksi Bima Sakti',
+                    category: 'Rumah Tata Surya',
+                    color: '#F59E0B',
+                    radius: 6.5,
+                    orbitRadius: 0,
+                    orbitSpeed: 0,
+                    rotSpeed: 0,
+                    quizHint: 'Aku pusaran raksasa berisi miliaran bintang berkilau, dan Tata Surya kita tinggal di salah satu lengan spiralku!',
+                    intro: 'Selamat datang di Galaksi Bima Sakti! Tata Surya kita tinggal di salah satu lengan spiralku yang indah.',
+                    facts: [
+                        'Tata Surya kita tidak berada di tengah galaksi, melainkan tinggal di lengan spiral bernama Lengan Orion!',
+                        'Bagian tengah Galaksi Bima Sakti bersinar hangat keemasan karena dipenuhi jutaan bintang rapat.',
+                        'Galaksi Bima Sakti berbentuk pusaran raksasa yang berputar perlahan di alam semesta.'
+                    ]
+                }
+            ];
+
+            // =========================================================================
+            // 3. GENERATOR TEKSTUR CLAYMATION REALISTIS (PIGMEN ALAMI & PAHATAN TANAH LIAT)
+            // =========================================================================
+            function createClayBeadTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 128;
+                canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+
+                const grad = ctx.createRadialGradient(48, 44, 6, 64, 64, 58);
+                grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.96)');
+                grad.addColorStop(0.62, 'rgba(232, 234, 246, 0.96)');
+                grad.addColorStop(0.92, 'rgba(155, 165, 200, 0.95)');
+                grad.addColorStop(1.0, 'rgba(155, 165, 200, 0.0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(64, 64, 58, 0, Math.PI * 2);
+                ctx.fill();
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                return tex;
+            }
+
+            function createClayStarTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 128;
+                canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                const cx = 64, cy = 64, spikes = 5, outerR = 54, innerR = 26;
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = i % 2 === 0 ? outerR : innerR;
+                    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                    const x = cx + Math.cos(angle) * r;
+                    const y = cy + Math.sin(angle) * r;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+                ctx.fill();
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                return tex;
+            }
+
+            function applyClaySculptDetail(ctx, bCtx, w, h) {
+                for (let i = 0; i < 220; i++) {
+                    const x = Math.random() * w;
+                    const y = Math.random() * h;
+                    const r = 3 + Math.random() * 12;
+                    bCtx.fillStyle = i % 2 === 0 ? 'rgba(235, 235, 235, 0.34)' : 'rgba(35, 35, 35, 0.34)';
+                    bCtx.beginPath();
+                    bCtx.arc(x, y, r, 0, Math.PI * 2);
+                    bCtx.fill();
+
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(18, 10, 6, 0.09)';
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * 0.85, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                bCtx.strokeStyle = 'rgba(242, 242, 242, 0.30)';
+                bCtx.lineWidth = 3.0;
+                for (let i = 0; i < 38; i++) {
+                    const sx = Math.random() * w;
+                    const sy = Math.random() * h;
+                    bCtx.beginPath();
+                    bCtx.arc(sx, sy, 12 + Math.random() * 18, 0.2, 1.9);
+                    bCtx.stroke();
+                }
+            }
+
+            function createPlanetTextures(id, baseColor) {
+                const w = 512;
+                const h = 256;
+                const cCanvas = document.createElement('canvas');
+                cCanvas.width = w;
+                cCanvas.height = h;
+                const ctx = cCanvas.getContext('2d');
+
+                const bCanvas = document.createElement('canvas');
+                bCanvas.width = w;
+                bCanvas.height = h;
+                const bCtx = bCanvas.getContext('2d');
+
+                ctx.fillStyle = baseColor;
+                ctx.fillRect(0, 0, w, h);
+
+                bCtx.fillStyle = '#808080';
+                bCtx.fillRect(0, 0, w, h);
+
+                if (id === 'sun') {
+                    const grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#ea580c');
+                    grad.addColorStop(0.5, '#f59e0b');
+                    grad.addColorStop(1, '#d97706');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    for (let i = 0; i < 85; i++) {
+                        const x = Math.random() * w;
+                        const y = 14 + Math.random() * (h - 28);
+                        const r = 7 + Math.random() * 14;
+                        ctx.fillStyle = i % 3 === 0 ? '#fbbf24' : (i % 3 === 1 ? '#f97316' : '#ea580c');
+                        ctx.beginPath();
+                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = i % 2 === 0 ? '#dadada' : '#585858';
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, r, 0, Math.PI * 2);
+                        bCtx.fill();
+                    }
+
+                    const sunspots = [
+                        { x: 140, y: 102, r: 9 },
+                        { x: 156, y: 108, r: 6 },
+                        { x: 350, y: 152, r: 10 },
+                        { x: 368, y: 146, r: 5 }
+                    ];
+                    sunspots.forEach((sp) => {
+                        ctx.fillStyle = '#9a3412';
+                        ctx.beginPath();
+                        ctx.arc(sp.x, sp.y, sp.r + 4, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#451a03';
+                        ctx.beginPath();
+                        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#363636';
+                        bCtx.beginPath();
+                        bCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                        bCtx.fill();
+                    });
+                } else if (id === 'mercury') {
+                    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    bgGrad.addColorStop(0, '#78716c');
+                    bgGrad.addColorStop(0.5, '#9a8c7e');
+                    bgGrad.addColorStop(1, '#57534e');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    for (let i = 0; i < 8; i++) {
+                        const px = (i * 67 + 35) % w;
+                        const py = 50 + (i % 3) * 65;
+                        ctx.fillStyle = 'rgba(68, 64, 60, 0.65)';
+                        ctx.beginPath();
+                        ctx.ellipse(px, py, 34, 24, 0.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    for (let i = 0; i < 46; i++) {
+                        const x = Math.random() * w;
+                        const y = 20 + Math.random() * (h - 40);
+                        const r = 5 + Math.random() * 14;
+
+                        ctx.fillStyle = '#d6cfc7';
+                        ctx.beginPath();
+                        ctx.arc(x, y, r + 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#ececec';
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, r + 2.5, 0, Math.PI * 2);
+                        bCtx.fill();
+
+                        ctx.fillStyle = i % 2 === 0 ? '#44403c' : '#57534e';
+                        ctx.beginPath();
+                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#2c2c2c';
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, r, 0, Math.PI * 2);
+                        bCtx.fill();
+                    }
+                } else if (id === 'moon') {
+                    const moonGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    moonGrad.addColorStop(0, '#cbd5e1');
+                    moonGrad.addColorStop(0.5, '#94a3b8');
+                    moonGrad.addColorStop(1, '#64748b');
+                    ctx.fillStyle = moonGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    const maria = [
+                        { x: 155, y: 88, rx: 46, ry: 34 },
+                        { x: 215, y: 102, rx: 36, ry: 28 },
+                        { x: 185, y: 138, rx: 32, ry: 26 },
+                        { x: 340, y: 95, rx: 48, ry: 36 },
+                        { x: 395, y: 132, rx: 34, ry: 28 }
+                    ];
+                    maria.forEach((m) => {
+                        ctx.fillStyle = '#475569';
+                        ctx.beginPath();
+                        ctx.ellipse(m.x, m.y, m.rx, m.ry, 0.25, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#5a5a5a';
+                        bCtx.beginPath();
+                        bCtx.ellipse(m.x, m.y, m.rx, m.ry, 0.25, 0, Math.PI * 2);
+                        bCtx.fill();
+                    });
+
+                    for (let i = 0; i < 36; i++) {
+                        const x = Math.random() * w;
+                        const y = 22 + Math.random() * (h - 44);
+                        const r = 4 + Math.random() * 11;
+
+                        ctx.fillStyle = '#f1f5f9';
+                        ctx.beginPath();
+                        ctx.arc(x, y, r + 2, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#eaeaea';
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, r + 2, 0, Math.PI * 2);
+                        bCtx.fill();
+
+                        ctx.fillStyle = '#64748b';
+                        ctx.beginPath();
+                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#323232';
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, r, 0, Math.PI * 2);
+                        bCtx.fill();
+                    }
+                } else if (id === 'venus') {
+                    const bands = ['#fde68a', '#f59e0b', '#d97706', '#fbbf24', '#b45309', '#f59e0b'];
+                    for (let y = 0; y < h; y += 16) {
+                        ctx.fillStyle = bands[(y / 16) % bands.length];
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        for (let x = 0; x <= w; x += 24) {
+                            const chevron = Math.sin(x * 0.025 + Math.abs(y - h * 0.5) * 0.03) * 11;
+                            ctx.lineTo(x, y + chevron);
+                        }
+                        ctx.lineTo(w, y + 20);
+                        ctx.lineTo(0, y + 20);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        bCtx.fillStyle = (y / 16) % 2 === 0 ? '#c4c4c4' : '#585858';
+                        bCtx.fillRect(0, y, w, 16);
+                    }
+                } else if (id === 'earth') {
+                    const seaGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    seaGrad.addColorStop(0, '#0284c7');
+                    seaGrad.addColorStop(0.5, '#1d4ed8');
+                    seaGrad.addColorStop(1, '#1e3a8a');
+                    ctx.fillStyle = seaGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    const landmasses = [
+                        { x: 105, y: 86, rx: 42, ry: 28, rot: -0.25, desertY: 96 },
+                        { x: 138, y: 156, rx: 24, ry: 40, rot: 0.2, desertY: 162 },
+                        { x: 288, y: 82, rx: 64, ry: 30, rot: 0.08, desertY: 94 },
+                        { x: 272, y: 138, rx: 28, ry: 36, rot: 0.1, desertY: 124 },
+                        { x: 416, y: 158, rx: 26, ry: 20, rot: -0.15, desertY: 158 }
+                    ];
+
+                    landmasses.forEach((c) => {
+                        ctx.fillStyle = '#06b6d4';
+                        ctx.beginPath();
+                        ctx.ellipse(c.x, c.y, c.rx + 8, c.ry + 8, c.rot, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#15803d';
+                        ctx.beginPath();
+                        ctx.ellipse(c.x, c.y, c.rx, c.ry, c.rot, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#22c55e';
+                        ctx.beginPath();
+                        ctx.ellipse(c.x - 4, c.y - 4, c.rx * 0.72, c.ry * 0.65, c.rot, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.beginPath();
+                        ctx.ellipse(c.x + 3, c.desertY, c.rx * 0.56, c.ry * 0.34, c.rot, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = '#ebebeb';
+                        bCtx.beginPath();
+                        bCtx.ellipse(c.x, c.y, c.rx + 3, c.ry + 3, c.rot, 0, Math.PI * 2);
+                        bCtx.fill();
+                    });
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, 24);
+                    ctx.fillRect(0, h - 26, w, 26);
+                    bCtx.fillStyle = '#f0f0f0';
+                    bCtx.fillRect(0, 0, w, 24);
+                    bCtx.fillRect(0, h - 26, w, 26);
+                } else if (id === 'mars') {
+                    const marsGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    marsGrad.addColorStop(0, '#dc2626');
+                    marsGrad.addColorStop(0.5, '#ea580c');
+                    marsGrad.addColorStop(1, '#b91c1c');
+                    ctx.fillStyle = marsGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    const darkRegions = [
+                        { x: 140, y: 125, rx: 44, ry: 28 },
+                        { x: 320, y: 140, rx: 52, ry: 30 },
+                        { x: 430, y: 112, rx: 36, ry: 24 }
+                    ];
+                    darkRegions.forEach((dr) => {
+                        ctx.fillStyle = '#7f1d1d';
+                        ctx.beginPath();
+                        ctx.ellipse(dr.x, dr.y, dr.rx, dr.ry, -0.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    for (let i = 0; i < 20; i++) {
+                        const x = Math.random() * w;
+                        const y = 32 + Math.random() * (h - 64);
+                        const r = 8 + Math.random() * 16;
+                        ctx.fillStyle = i % 2 === 0 ? '#991b1b' : '#f97316';
+                        ctx.beginPath();
+                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        bCtx.fillStyle = i % 2 === 0 ? '#e2e2e2' : '#464646';
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, r, 0, Math.PI * 2);
+                        bCtx.fill();
+                    }
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, 22);
+                    ctx.fillRect(0, h - 22, w, 22);
+                    bCtx.fillStyle = '#efefef';
+                    bCtx.fillRect(0, 0, w, 22);
+                    bCtx.fillRect(0, h - 22, w, 22);
+                } else if (id === 'jupiter') {
+                    const bands = [
+                        { h: 24, col: '#92400e' },
+                        { h: 22, col: '#fde68a' },
+                        { h: 28, col: '#b91c1c' },
+                        { h: 36, col: '#fef3c7' },
+                        { h: 32, col: '#9a3412' },
+                        { h: 26, col: '#fde68a' },
+                        { h: 26, col: '#d97706' },
+                        { h: 24, col: '#fcd34d' },
+                        { h: 38, col: '#78350f' }
+                    ];
+                    let currY = 0;
+                    bands.forEach((b, idx) => {
+                        ctx.fillStyle = b.col;
+                        ctx.beginPath();
+                        ctx.moveTo(0, currY);
+                        for (let x = 0; x <= w; x += 24) {
+                            const wave = Math.sin(x * 0.04 + idx) * 3.5;
+                            ctx.lineTo(x, currY + wave);
+                        }
+                        ctx.lineTo(w, currY + b.h + 4);
+                        ctx.lineTo(0, currY + b.h + 4);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        bCtx.fillStyle = idx % 2 === 0 ? '#c8c8c8' : '#545454';
+                        bCtx.fillRect(0, currY, w, b.h);
+                        currY += b.h;
+                    });
+
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.beginPath();
+                    ctx.ellipse(340, h * 0.63, 40, 25, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.ellipse(340, h * 0.63, 33, 20, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#f97316';
+                    ctx.lineWidth = 4.5;
+                    ctx.stroke();
+
+                    bCtx.fillStyle = '#f2f2f2';
+                    bCtx.beginPath();
+                    bCtx.ellipse(340, h * 0.63, 35, 22, 0, 0, Math.PI * 2);
+                    bCtx.fill();
+                } else if (id === 'saturn') {
+                    const stripeColors = ['#d97706', '#fde68a', '#f59e0b', '#fef3c7', '#d97706', '#fcd34d', '#b45309'];
+                    const bandH = h / stripeColors.length;
+                    stripeColors.forEach((col, idx) => {
+                        ctx.fillStyle = col;
+                        ctx.fillRect(0, idx * bandH, w, bandH + 2);
+                        bCtx.fillStyle = idx % 2 === 0 ? '#bdbdbd' : '#646464';
+                        bCtx.fillRect(0, idx * bandH, w, bandH + 2);
+                    });
+                } else if (id === 'uranus') {
+                    const grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#38bdf8');
+                    grad.addColorStop(0.25, '#06b6d4');
+                    grad.addColorStop(0.5, '#22d3ee');
+                    grad.addColorStop(0.75, '#06b6d4');
+                    grad.addColorStop(1, '#38bdf8');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = 'rgba(224, 242, 254, 0.50)';
+                    ctx.fillRect(0, h * 0.36, w, 20);
+                    ctx.fillRect(0, h * 0.62, w, 16);
+                    bCtx.fillStyle = '#bcbcbc';
+                    bCtx.fillRect(0, h * 0.36, w, 20);
+                    bCtx.fillRect(0, h * 0.62, w, 16);
+                } else if (id === 'neptune') {
+                    const grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#1e3a8a');
+                    grad.addColorStop(0.5, '#1d4ed8');
+                    grad.addColorStop(1, '#2563eb');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#172554';
+                    ctx.beginPath();
+                    ctx.ellipse(190, h * 0.56, 30, 17, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#7dd3fc';
+                    ctx.lineWidth = 4.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(155, h * 0.46);
+                    ctx.lineTo(235, h * 0.46);
+                    ctx.moveTo(310, h * 0.34);
+                    ctx.lineTo(410, h * 0.34);
+                    ctx.stroke();
+
+                    bCtx.fillStyle = '#e0e0e0';
+                    bCtx.beginPath();
+                    bCtx.ellipse(190, h * 0.56, 30, 17, 0, 0, Math.PI * 2);
+                    bCtx.fill();
+                } else if (id === 'pluto') {
+                    const plutoGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    plutoGrad.addColorStop(0, '#a16207');
+                    plutoGrad.addColorStop(0.5, '#d97706');
+                    plutoGrad.addColorStop(1, '#92400e');
+                    ctx.fillStyle = plutoGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#451a03';
+                    ctx.beginPath();
+                    ctx.ellipse(150, 152, 78, 32, 0.08, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const hx = 330;
+                    const hy = 136;
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.beginPath();
+                    ctx.moveTo(hx, hy + 28);
+                    ctx.bezierCurveTo(hx - 38, hy - 4, hx - 20, hy - 36, hx, hy - 14);
+                    ctx.bezierCurveTo(hx + 20, hy - 36, hx + 38, hy - 4, hx, hy + 28);
+                    ctx.fill();
+
+                    bCtx.fillStyle = '#f2f2f2';
+                    bCtx.beginPath();
+                    ctx.moveTo(hx, hy + 28);
+                    ctx.bezierCurveTo(hx - 38, hy - 4, hx - 20, hy - 36, hx, hy - 14);
+                    ctx.bezierCurveTo(hx + 20, hy - 36, hx + 38, hy - 4, hx, hy + 28);
+                    bCtx.fill();
+                }
+
+                applyClaySculptDetail(ctx, bCtx, w, h);
+
+                const colorMap = new THREE.CanvasTexture(cCanvas);
+                const bumpMap = new THREE.CanvasTexture(bCanvas);
+                colorMap.needsUpdate = true;
+                bumpMap.needsUpdate = true;
+                return { colorMap, bumpMap };
+            }
+
+            // =========================================================================
+            // 4. INISIALISASI SCENE, KAMERA, RENDERER & PENCAHAYAAN STUDIO CLAY SOLID
+            // =========================================================================
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0c0724, 0.0010);
+
+            const camera = new THREE.PerspectiveCamera(
+                48,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000
+            );
+
+            const renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true,
+                powerPreference: 'high-performance'
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.NoToneMapping;
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan Studio Stop-Motion Clay dengan Warna Kaya & Kontras Tegas
+            const ambientLight = new THREE.AmbientLight(0xc8bfff, 0.36);
+            scene.add(ambientLight);
+
+            const hemiLight = new THREE.HemisphereLight(0xfff4e0, 0x261854, 0.38);
+            scene.add(hemiLight);
+
+            const clayKeyLight = new THREE.DirectionalLight(0xfff6e5, 1.02);
+            clayKeyLight.position.set(38, 52, 42);
+            scene.add(clayKeyLight);
+
+            const clayRimLight = new THREE.DirectionalLight(0x6d5ce8, 0.32);
+            clayRimLight.position.set(-42, -28, -36);
+            scene.add(clayRimLight);
+
+            const cameraFillLight = new THREE.DirectionalLight(0xffffff, 0.12);
+            cameraFillLight.position.set(20, 30, 40);
+            scene.add(cameraFillLight);
+
+            // Struktur Registrasi Global untuk Interaksi & Animasi
+            const planetGroups = {};
+            const celestialMeshes = {};
+            const orbitData = {};
+            const clickableMeshes = [];
+            const faceContainers = [];
+
+            const clayBeadTex = createClayBeadTexture();
+            const clayStarTex = createClayStarTexture();
+
+            // =========================================================================
+            // 5. KONSTRUKSI GALAKSI BIMA SAKTI & BINTANG CLAY REALISTIS
+            // =========================================================================
+            const galaxyGroup = new THREE.Group();
+            // Pusat Galaksi Bima Sakti terpisah dari Matahari (0,0,0) agar Tata Surya berada di lengan spiral
+            galaxyGroup.position.set(-125, -14, -115);
+            galaxyGroup.rotation.set(0.32, 0.18, -0.22);
+            scene.add(galaxyGroup);
+
+            function buildStarfield() {
+                const count = 2100;
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                const palette = [
+                    new THREE.Color('#fef3c7'),
+                    new THREE.Color('#fde68a'),
+                    new THREE.Color('#bae6fd'),
+                    new THREE.Color('#fed7aa'),
+                    new THREE.Color('#e0f2fe'),
+                    new THREE.Color('#fcd34d')
+                ];
+
+                for (let i = 0; i < count; i++) {
+                    const r = 115 + Math.random() * 275;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = r * Math.cos(phi);
+                    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                    const col = palette[i % palette.length];
+                    colors[i * 3] = col.r;
+                    colors[i * 3 + 1] = col.g;
+                    colors[i * 3 + 2] = col.b;
+                }
+
+                const geom = new THREE.BufferGeometry();
+                geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const mat = new THREE.PointsMaterial({
+                    size: 2.8,
+                    map: clayStarTex,
+                    vertexColors: true,
+                    transparent: true,
+                    alphaTest: 0.28,
+                    opacity: 0.90
+                });
+
+                const stars = new THREE.Points(geom, mat);
+                scene.add(stars);
+            }
+            buildStarfield();
+
+            function buildMilkyWaySpiral() {
+                const count = 4800;
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+
+                const arms = 4;
+                const innerColor = new THREE.Color('#fbbf24');
+                const midColor1 = new THREE.Color('#f59e0b');
+                const midColor2 = new THREE.Color('#ec4899');
+                const outerColor = new THREE.Color('#0ea5e9');
+
+                for (let i = 0; i < count; i++) {
+                    const armIdx = i % arms;
+                    const t = Math.pow(Math.random(), 0.78);
+                    const radius = 8 + t * 255;
+                    const baseAngle = (armIdx / arms) * Math.PI * 2;
+                    const spinAngle = radius * 0.026;
+                    const spread = (Math.random() - 0.5) * (0.38 + t * 0.62);
+                    const angle = baseAngle + spinAngle + spread;
+
+                    const verticalThickness = (1 - t * 0.65) * 14.0;
+                    const y = (Math.random() - 0.5) * verticalThickness;
+
+                    positions[i * 3] = Math.cos(angle) * radius;
+                    positions[i * 3 + 1] = y;
+                    positions[i * 3 + 2] = Math.sin(angle) * radius;
+
+                    const c = new THREE.Color();
+                    if (t < 0.3) {
+                        c.copy(innerColor).lerp(midColor1, t / 0.3);
+                    } else if (t < 0.62) {
+                        c.copy(midColor1).lerp(midColor2, (t - 0.3) / 0.32);
+                    } else {
+                        c.copy(midColor2).lerp(outerColor, (t - 0.62) / 0.38);
+                    }
+                    colors[i * 3] = c.r;
+                    colors[i * 3 + 1] = c.g;
+                    colors[i * 3 + 2] = c.b;
+                }
+
+                const geom = new THREE.BufferGeometry();
+                geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const mat = new THREE.PointsMaterial({
+                    size: 3.3,
+                    map: clayBeadTex,
+                    vertexColors: true,
+                    transparent: true,
+                    alphaTest: 0.28,
+                    opacity: 0.88
+                });
+
+                const spiralPoints = new THREE.Points(geom, mat);
+                galaxyGroup.add(spiralPoints);
+
+                // Inti Galaksi Bima Sakti dari pahatan clay emas-amber & cincin kosmik
+                const galaxyCoreGroup = new THREE.Group();
+                galaxyGroup.add(galaxyCoreGroup);
+                planetGroups['galaxy'] = galaxyCoreGroup;
+
+                const coreMat = new THREE.MeshStandardMaterial({
+                    color: 0xf59e0b,
+                    roughness: 0.64,
+                    metalness: 0.02
+                });
+                const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(6.8, 36, 36), coreMat);
+                coreSphere.scale.set(1.38, 0.72, 1.38);
+                coreSphere.userData = { celestialId: 'galaxy' };
+                galaxyCoreGroup.add(coreSphere);
+                clickableMeshes.push(coreSphere);
+
+                const innerSwirlRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(10.5, 1.3, 16, 64),
+                    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.66, metalness: 0.02 })
+                );
+                innerSwirlRing.rotation.x = Math.PI / 2;
+                innerSwirlRing.userData = { celestialId: 'galaxy' };
+                galaxyCoreGroup.add(innerSwirlRing);
+                clickableMeshes.push(innerSwirlRing);
+
+                const outerSwirlRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(15.2, 1.05, 16, 64),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.66, metalness: 0.02 })
+                );
+                outerSwirlRing.rotation.x = Math.PI / 2;
+                outerSwirlRing.userData = { celestialId: 'galaxy' };
+                galaxyCoreGroup.add(outerSwirlRing);
+                clickableMeshes.push(outerSwirlRing);
+            }
+            buildMilkyWaySpiral();
+
+            // =========================================================================
+            // 6. PEMBUAT WAJAH KARTUN 3D CLAYMATION YANG MENGHADAP KAMERA
+            // =========================================================================
+            function createClayCuteFace(radius) {
+                const faceGroup = new THREE.Group();
+                const zOffset = radius * 1.02;
+
+                const eyeRadius = Math.max(0.08, radius * 0.11);
+                const eyeX = radius * 0.30;
+                const eyeY = radius * 0.10;
+
+                const eyeMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e1b4b,
+                    roughness: 0.45
+                });
+                const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+                [-eyeX, eyeX].forEach((xPos) => {
+                    const eye = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 18, 18), eyeMat);
+                    eye.scale.set(0.95, 1.15, 0.55);
+                    eye.position.set(xPos, eyeY, zOffset);
+                    faceGroup.add(eye);
+
+                    const shine = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius * 0.38, 12, 12), shineMat);
+                    shine.position.set(xPos - eyeRadius * 0.26, eyeY + eyeRadius * 0.28, zOffset + eyeRadius * 0.45);
+                    faceGroup.add(shine);
+                });
+
+                const blushMat = new THREE.MeshStandardMaterial({
+                    color: 0xf472b6,
+                    roughness: 0.75,
+                    metalness: 0.0
+                });
+                [-radius * 0.46, radius * 0.46].forEach((bx) => {
+                    const blush = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius * 1.12, 16, 16), blushMat);
+                    blush.scale.set(1.25, 0.72, 0.38);
+                    blush.position.set(bx, -radius * 0.06, zOffset - radius * 0.03);
+                    faceGroup.add(blush);
+                });
+
+                const smileCurve = new THREE.QuadraticBezierCurve3(
+                    new THREE.Vector3(-radius * 0.19, -radius * 0.14, zOffset),
+                    new THREE.Vector3(0, -radius * 0.30, zOffset + radius * 0.04),
+                    new THREE.Vector3(radius * 0.19, -radius * 0.14, zOffset)
+                );
+                const smileGeom = new THREE.TubeGeometry(smileCurve, 16, Math.max(0.026, radius * 0.038), 10, false);
+                const smileMesh = new THREE.Mesh(smileGeom, eyeMat);
+                faceGroup.add(smileMesh);
+
+                faceContainers.push(faceGroup);
+                return faceGroup;
+            }
+
+            // =========================================================================
+            // 7. PEMBANGUNAN MATAHARI, 8 PLANET, BULAN, & PLUTO (CLAYMATION REALISTIS)
+            // =========================================================================
+            let sunFlaresGroup = null;
+
+            CELESTIAL_DATA.forEach((item) => {
+                if (['astronaut', 'comet', 'meteor', 'satellite', 'ufo', 'asteroid', 'galaxy'].includes(item.id)) return;
+
+                const group = new THREE.Group();
+                planetGroups[item.id] = group;
+
+                if (item.parentId === 'earth' && planetGroups['earth']) {
+                    planetGroups['earth'].add(group);
+                } else {
+                    scene.add(group);
+                }
+
+                // Garis lintasan orbit clay solid berwarna sesuai planet
+                if (item.orbitRadius > 0) {
+                    const orbitRing = new THREE.Mesh(
+                        new THREE.TorusGeometry(item.orbitRadius, item.parentId ? 0.038 : 0.09, 12, 160),
+                        new THREE.MeshStandardMaterial({
+                            color: new THREE.Color(item.color),
+                            roughness: 0.66,
+                            metalness: 0.02,
+                            transparent: true,
+                            opacity: item.parentId ? 0.72 : 0.64
+                        })
+                    );
+                    orbitRing.rotation.x = Math.PI / 2;
+                    if (item.parentId === 'earth' && planetGroups['earth']) {
+                        planetGroups['earth'].add(orbitRing);
+                    } else {
+                        scene.add(orbitRing);
+                    }
+                }
+
+                const { colorMap, bumpMap } = createPlanetTextures(item.id, item.color);
+                const matOptions = {
+                    map: colorMap,
+                    bumpMap: bumpMap,
+                    bumpScale: item.id === 'sun' ? 0.24 : 0.32,
+                    roughness: 0.56,
+                    metalness: 0.03
+                };
+
+                const sphereGeom = new THREE.SphereGeometry(item.radius, 56, 56);
+                const sphereMesh = new THREE.Mesh(sphereGeom, new THREE.MeshStandardMaterial(matOptions));
+                sphereMesh.userData = { celestialId: item.id };
+                group.add(sphereMesh);
+
+                celestialMeshes[item.id] = sphereMesh;
+                clickableMeshes.push(sphereMesh);
+
+                // Tambahkan wajah kartun clay yang menggemaskan
+                const faceHolder = createClayCuteFace(item.radius);
+                group.add(faceHolder);
+
+                // Detail pahatan clay khusus untuk Matahari, Bumi, Saturnus, & Uranus
+                if (item.id === 'sun') {
+                    sunFlaresGroup = new THREE.Group();
+                    const flareColors = [0xfbbf24, 0xf97316, 0xea580c];
+                    const flareCount = 14;
+                    for (let i = 0; i < flareCount; i++) {
+                        const a = (i / flareCount) * Math.PI * 2;
+                        const col = flareColors[i % flareColors.length];
+                        const flareMat = new THREE.MeshStandardMaterial({
+                            color: col,
+                            roughness: 0.56,
+                            metalness: 0.03
+                        });
+                        const flare = new THREE.Mesh(new THREE.SphereGeometry(0.66, 24, 24), flareMat);
+                        flare.scale.set(0.84, 1.40, 0.74);
+                        flare.position.set(Math.cos(a) * (item.radius + 0.32), Math.sin(a) * (item.radius + 0.32), 0);
+                        flare.rotation.z = a - Math.PI / 2;
+                        sunFlaresGroup.add(flare);
+                    }
+                    group.add(sunFlaresGroup);
+                } else if (item.id === 'earth') {
+                    const cloudMat = new THREE.MeshStandardMaterial({
+                        color: 0xffffff,
+                        roughness: 0.58,
+                        metalness: 0.02
+                    });
+                    const cloudSpots = [
+                        { lat: 0.55, lon: 0.4, s: 0.33 },
+                        { lat: -0.45, lon: 1.9, s: 0.31 },
+                        { lat: 0.35, lon: 3.4, s: 0.35 },
+                        { lat: -0.35, lon: 4.9, s: 0.29 }
+                    ];
+                    cloudSpots.forEach((cs) => {
+                        const cloudCluster = new THREE.Group();
+                        const rDist = item.radius * 1.03;
+                        cloudCluster.position.set(
+                            rDist * Math.cos(cs.lat) * Math.cos(cs.lon),
+                            rDist * Math.sin(cs.lat),
+                            rDist * Math.cos(cs.lat) * Math.sin(cs.lon)
+                        );
+                        cloudCluster.lookAt(0, 0, 0);
+
+                        const puff1 = new THREE.Mesh(new THREE.SphereGeometry(cs.s, 16, 16), cloudMat);
+                        const puff2 = new THREE.Mesh(new THREE.SphereGeometry(cs.s * 0.78, 16, 16), cloudMat);
+                        puff2.position.set(cs.s * 0.75, 0, 0);
+                        const puff3 = new THREE.Mesh(new THREE.SphereGeometry(cs.s * 0.72, 16, 16), cloudMat);
+                        puff3.position.set(-cs.s * 0.7, 0.05, 0);
+                        cloudCluster.add(puff1, puff2, puff3);
+                        sphereMesh.add(cloudCluster);
+                    });
+                } else if (item.id === 'saturn') {
+                    const saturnRingGroup = new THREE.Group();
+                    saturnRingGroup.rotation.x = Math.PI / 2.35;
+                    saturnRingGroup.rotation.y = 0.22;
+
+                    const ringLayers = [
+                        { r: item.radius * 1.34, tube: 0.14, color: 0xd97706 },
+                        { r: item.radius * 1.62, tube: 0.25, color: 0xfde68a },
+                        { r: item.radius * 2.05, tube: 0.20, color: 0xf59e0b }
+                    ];
+
+                    ringLayers.forEach((rl) => {
+                        const torusGeom = new THREE.TorusGeometry(rl.r, rl.tube, 20, 72);
+                        const torusMat = new THREE.MeshStandardMaterial({
+                            color: rl.color,
+                            roughness: 0.56,
+                            metalness: 0.03
+                        });
+                        const torusMesh = new THREE.Mesh(torusGeom, torusMat);
+                        torusMesh.scale.set(1, 1, 0.30);
+                        torusMesh.userData = { celestialId: 'saturn' };
+                        saturnRingGroup.add(torusMesh);
+                        clickableMeshes.push(torusMesh);
+                    });
+
+                    group.add(saturnRingGroup);
+                } else if (item.id === 'uranus') {
+                    sphereMesh.rotation.z = Math.PI / 2.05;
+                    const uranusRing = new THREE.Mesh(
+                        new THREE.TorusGeometry(item.radius * 1.48, 0.11, 18, 72),
+                        new THREE.MeshStandardMaterial({
+                            color: 0xbae6fd,
+                            roughness: 0.56,
+                            metalness: 0.03
+                        })
+                    );
+                    uranusRing.scale.set(1, 1, 0.38);
+                    uranusRing.rotation.y = Math.PI / 2.1;
+                    uranusRing.userData = { celestialId: 'uranus' };
+                    group.add(uranusRing);
+                    clickableMeshes.push(uranusRing);
+                }
+
+                const initialAngle = (CELESTIAL_DATA.findIndex(c => c.id === item.id) * 1.15);
+                orbitData[item.id] = {
+                    radius: item.orbitRadius,
+                    speed: item.orbitSpeed,
+                    rotSpeed: item.rotSpeed,
+                    angle: initialAngle
+                };
+
+                if (item.orbitRadius > 0) {
+                    group.position.set(
+                        Math.cos(initialAngle) * item.orbitRadius,
+                        0,
+                        Math.sin(initialAngle) * item.orbitRadius
+                    );
+                }
+            });
+
+            // =========================================================================
+            // 8. SABUK ASTEROID REALISTIS (BATUAN KARBON, SILIKAT & LOGAM DALAM GAYA CLAY)
+            // =========================================================================
+            const asteroidBeltGroup = new THREE.Group();
+            scene.add(asteroidBeltGroup);
+
+            const heroAsteroidGroup = new THREE.Group();
+            planetGroups['asteroid'] = heroAsteroidGroup;
+            asteroidBeltGroup.add(heroAsteroidGroup);
+
+            function buildOrganicAsteroidBelt() {
+                const count = 84;
+                const colors = [0x78716c, 0x92400e, 0x57534e, 0xa16207, 0x6b7280, 0x9a3412];
+
+                const baseGeoms = [];
+                for (let g = 0; g < 4; g++) {
+                    const sGeom = new THREE.SphereGeometry(1, 24, 24);
+                    const pos = sGeom.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                        const vx = pos.getX(i);
+                        const vy = pos.getY(i);
+                        const vz = pos.getZ(i);
+                        const deform =
+                            1.0 +
+                            0.18 * Math.sin(vx * 3.1 + g) +
+                            0.14 * Math.cos(vy * 2.7 + g * 2) +
+                            0.12 * Math.sin(vz * 3.5);
+                        pos.setXYZ(i, vx * deform * 1.15, vy * deform * 0.85, vz * deform);
+                    }
+                    sGeom.computeVertexNormals();
+                    baseGeoms.push(sGeom);
+                }
+
+                const { bumpMap: rockBump } = createPlanetTextures('mercury', '#78716c');
+
+                const heroMat = new THREE.MeshStandardMaterial({
+                    color: 0x92400e,
+                    bumpMap: rockBump,
+                    bumpScale: 0.26,
+                    roughness: 0.58,
+                    metalness: 0.03
+                });
+                const heroMesh = new THREE.Mesh(baseGeoms[0], heroMat);
+                heroMesh.scale.setScalar(0.75);
+                heroMesh.userData = { celestialId: 'asteroid' };
+                heroAsteroidGroup.position.set(23.8, 0.25, 0);
+                heroAsteroidGroup.add(heroMesh);
+                celestialMeshes['asteroid'] = heroMesh;
+                clickableMeshes.push(heroMesh);
+
+                const heroFaceHolder = createClayCuteFace(0.72);
+                heroAsteroidGroup.add(heroFaceHolder);
+
+                for (let i = 0; i < count; i++) {
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: colors[i % colors.length],
+                        bumpMap: rockBump,
+                        bumpScale: 0.22,
+                        roughness: 0.60,
+                        metalness: 0.03
+                    });
+                    const rock = new THREE.Mesh(baseGeoms[i % baseGeoms.length], mat);
+                    const angle = ((i + 0.5) / count) * Math.PI * 2 + Math.random() * 0.12;
+                    const dist = 23.8 + (Math.random() - 0.5) * 2.1;
+                    const scale = 0.18 + Math.random() * 0.26;
+                    rock.position.set(
+                        Math.cos(angle) * dist,
+                        (Math.random() - 0.5) * 0.95,
+                        Math.sin(angle) * dist
+                    );
+                    rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+                    rock.scale.setScalar(scale);
+                    rock.userData = { celestialId: 'asteroid' };
+                    asteroidBeltGroup.add(rock);
+                    clickableMeshes.push(rock);
+                }
+            }
+            buildOrganicAsteroidBelt();
+
+            // =========================================================================
+            // 9. KARAKTER ASTRONOT CILIK, KOMET ES, SATELIT BUMI & UFO ACAK
+            // =========================================================================
+            // A. Astronot Cilik Lucu di Dekat Bumi (Baju EVA Putih & Aksen Oranye-Biru)
+            const astronautGroup = new THREE.Group();
+            planetGroups['astronaut'] = astronautGroup;
+            scene.add(astronautGroup);
+            let astroRightArm = null;
+
+            function buildCuteAstronaut() {
+                const suitWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.56, metalness: 0.02 });
+                const accentOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.56, metalness: 0.02 });
+                const accentCyan = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.56, metalness: 0.02 });
+                const visorGlass = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.42,
+                    roughness: 0.30,
+                    metalness: 0.05
+                });
+
+                const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.34, 16, 24), suitWhite);
+                torso.userData = { celestialId: 'astronaut' };
+                astronautGroup.add(torso);
+                clickableMeshes.push(torso);
+
+                const belt = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 12, 24), accentOrange);
+                belt.rotation.x = Math.PI / 2;
+                belt.position.y = -0.1;
+                astronautGroup.add(belt);
+
+                const chestBadge = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), accentCyan);
+                chestBadge.scale.set(1.2, 0.9, 0.45);
+                chestBadge.position.set(0, 0.08, 0.31);
+                astronautGroup.add(chestBadge);
+
+                const backpack = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.28, 14, 20), accentOrange);
+                backpack.position.set(0, 0.05, -0.28);
+                backpack.userData = { celestialId: 'astronaut' };
+                astronautGroup.add(backpack);
+                clickableMeshes.push(backpack);
+
+                const headInner = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.28, 24, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xfcd5b5, roughness: 0.72, metalness: 0.0 })
+                );
+                headInner.position.set(0, 0.52, 0);
+                astronautGroup.add(headInner);
+
+                const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
+                [-0.08, 0.08].forEach((ex) => {
+                    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), eyeMat);
+                    eye.position.set(ex, 0.54, 0.26);
+                    astronautGroup.add(eye);
+                });
+
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.38, 28, 28), visorGlass);
+                helmet.position.set(0, 0.52, 0);
+                helmet.userData = { celestialId: 'astronaut' };
+                astronautGroup.add(helmet);
+                clickableMeshes.push(helmet);
+
+                const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.24, 12, 16), suitWhite);
+                leftArm.position.set(-0.42, 0.08, 0);
+                leftArm.rotation.z = 0.45;
+                astronautGroup.add(leftArm);
+
+                astroRightArm = new THREE.Group();
+                astroRightArm.position.set(0.36, 0.16, 0);
+                const rightArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 12, 16), suitWhite);
+                rightArmMesh.position.set(0.12, 0.12, 0);
+                rightArmMesh.rotation.z = -0.65;
+                astroRightArm.add(rightArmMesh);
+                astronautGroup.add(astroRightArm);
+
+                [-0.14, 0.14].forEach((lx) => {
+                    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 12, 16), suitWhite);
+                    leg.position.set(lx, -0.36, 0);
+                    astronautGroup.add(leg);
+
+                    const boot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), accentOrange);
+                    boot.scale.set(1, 0.75, 1.3);
+                    boot.position.set(lx, -0.52, 0.04);
+                    astronautGroup.add(boot);
+                });
+
+                astronautGroup.scale.setScalar(0.65);
+            }
+            buildCuteAstronaut();
+
+            // B. Komet Es Realistis dalam Gaya Claymation
+            const cometGroup = new THREE.Group();
+            planetGroups['comet'] = cometGroup;
+            scene.add(cometGroup);
+            const cometTailGroup = new THREE.Group();
+            cometGroup.add(cometTailGroup);
+
+            function buildRainbowComet() {
+                const { bumpMap: iceBump } = createPlanetTextures('moon', '#94a3b8');
+                const head = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.55, 28, 28),
+                    new THREE.MeshStandardMaterial({
+                        color: 0x7dd3fc,
+                        bumpMap: iceBump,
+                        bumpScale: 0.22,
+                        roughness: 0.56,
+                        metalness: 0.03
+                    })
+                );
+                head.userData = { celestialId: 'comet' };
+                cometGroup.add(head);
+                clickableMeshes.push(head);
+
+                const tailStrands = [
+                    { offset: new THREE.Vector3(0, 0.14, 0), radius: 0.21, length: 4.8, color: 0x0ea5e9 },
+                    { offset: new THREE.Vector3(0.15, -0.05, 0), radius: 0.19, length: 4.3, color: 0x38bdf8 },
+                    { offset: new THREE.Vector3(-0.15, -0.08, 0), radius: 0.20, length: 4.1, color: 0xfbbf24 },
+                    { offset: new THREE.Vector3(0, -0.18, 0), radius: 0.18, length: 3.8, color: 0xf59e0b }
+                ];
+
+                tailStrands.forEach((strand) => {
+                    const coneGeom = new THREE.ConeGeometry(strand.radius, strand.length, 20, 1, false);
+                    coneGeom.rotateX(Math.PI / 2);
+                    coneGeom.translate(strand.offset.x, strand.offset.y, strand.length * 0.5 + 0.20);
+                    const coneMat = new THREE.MeshStandardMaterial({
+                        color: strand.color,
+                        roughness: 0.58,
+                        metalness: 0.02
+                    });
+                    const cone = new THREE.Mesh(coneGeom, coneMat);
+                    cone.userData = { celestialId: 'comet' };
+                    cometTailGroup.add(cone);
+                    clickableMeshes.push(cone);
+                });
+            }
+            buildRainbowComet();
+
+            // B2. Meteor dengan Orbit Elips Miring & Ekor Tepat di Belakang Kepala Meteor
+            const meteorGroup = new THREE.Group();
+            planetGroups['meteor'] = meteorGroup;
+            scene.add(meteorGroup);
+
+            const meteorHeadGroup = new THREE.Group();
+            meteorGroup.add(meteorHeadGroup);
+
+            const meteorTailGroup = new THREE.Group();
+            meteorGroup.add(meteorTailGroup);
+
+            const meteorOrbitParams = {
+                a: 31.5,
+                b: 20.5,
+                c: Math.sqrt(31.5 * 31.5 - 20.5 * 20.5),
+                euler: new THREE.Euler(0.24, 0.65, -0.12, 'YXZ')
+            };
+
+            function getMeteorOrbitPosition(theta, outVec) {
+                const lx = meteorOrbitParams.a * Math.cos(theta) - meteorOrbitParams.c;
+                const lz = meteorOrbitParams.b * Math.sin(theta);
+                outVec.set(lx, 0, lz).applyEuler(meteorOrbitParams.euler);
+                return outVec;
+            }
+
+            function buildOrbitalMeteor() {
+                // Garis lintasan orbit elips miring milik meteor mengelilingi Matahari
+                const orbitPts = [];
+                const segments = 180;
+                for (let i = 0; i < segments; i++) {
+                    const t = (i / segments) * Math.PI * 2;
+                    orbitPts.push(getMeteorOrbitPosition(t, new THREE.Vector3()));
+                }
+                const orbitCurve = new THREE.CatmullRomCurve3(orbitPts, true);
+                const orbitTube = new THREE.Mesh(
+                    new THREE.TubeGeometry(orbitCurve, 180, 0.06, 8, true),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xfb923c,
+                        roughness: 0.62,
+                        metalness: 0.02,
+                        transparent: true,
+                        opacity: 0.56
+                    })
+                );
+                scene.add(orbitTube);
+
+                // Kepala meteor berbatu clay dengan pahatan kawah alami
+                const { bumpMap: meteorBump } = createPlanetTextures('mercury', '#7c2d12');
+                const rockGeom = new THREE.SphereGeometry(0.54, 28, 28);
+                const posAttr = rockGeom.attributes.position;
+                for (let i = 0; i < posAttr.count; i++) {
+                    const vx = posAttr.getX(i);
+                    const vy = posAttr.getY(i);
+                    const vz = posAttr.getZ(i);
+                    const deform = 1.0 + 0.14 * Math.sin(vx * 4.2) + 0.11 * Math.cos(vy * 3.8);
+                    posAttr.setXYZ(i, vx * deform, vy * deform * 0.92, vz * deform);
+                }
+                rockGeom.computeVertexNormals();
+
+                const meteorRock = new THREE.Mesh(
+                    rockGeom,
+                    new THREE.MeshStandardMaterial({
+                        color: 0x7c2d12,
+                        bumpMap: meteorBump,
+                        bumpScale: 0.26,
+                        roughness: 0.56,
+                        metalness: 0.04
+                    })
+                );
+                meteorRock.userData = { celestialId: 'meteor' };
+                meteorHeadGroup.add(meteorRock);
+                celestialMeshes['meteor'] = meteorRock;
+                clickableMeshes.push(meteorRock);
+
+                // Lapisan pijar hangat di sekitar kepala meteor
+                const emberCore = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.46, 20, 20),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xf97316,
+                        roughness: 0.5,
+                        metalness: 0.02
+                    })
+                );
+                emberCore.position.set(0, 0, 0.14);
+                emberCore.userData = { celestialId: 'meteor' };
+                meteorHeadGroup.add(emberCore);
+                clickableMeshes.push(emberCore);
+
+                // Wajah lucu clay pada meteor yang menghadap kamera
+                const meteorFace = createClayCuteFace(0.56);
+                meteorGroup.add(meteorFace);
+
+                // Ekor api berlapis di dalam meteorTailGroup (membentang ke arah +Z lokal,
+                // yang akan diarahkan tepat ke belakang vektor kecepatan kepala meteor)
+                const tailLayers = [
+                    { offset: new THREE.Vector3(0, 0, 0), radius: 0.34, length: 3.2, color: 0xfef08a },
+                    { offset: new THREE.Vector3(0, 0.05, 0), radius: 0.45, length: 4.6, color: 0xfbbf24 },
+                    { offset: new THREE.Vector3(0.06, -0.04, 0), radius: 0.52, length: 6.0, color: 0xf97316 },
+                    { offset: new THREE.Vector3(-0.05, -0.02, 0), radius: 0.28, length: 7.2, color: 0xea580c }
+                ];
+
+                tailLayers.forEach((layer) => {
+                    const coneGeom = new THREE.ConeGeometry(layer.radius, layer.length, 20, 1, false);
+                    coneGeom.rotateX(Math.PI / 2);
+                    coneGeom.translate(layer.offset.x, layer.offset.y, layer.length * 0.5 + 0.16);
+                    const coneMat = new THREE.MeshStandardMaterial({
+                        color: layer.color,
+                        roughness: 0.56,
+                        metalness: 0.02
+                    });
+                    const coneMesh = new THREE.Mesh(coneGeom, coneMat);
+                    coneMesh.userData = { celestialId: 'meteor' };
+                    meteorTailGroup.add(coneMesh);
+                    clickableMeshes.push(coneMesh);
+                });
+
+                // Remah percikan bara clay kecil di belakang ekor meteor
+                const crumbColors = [0xfef08a, 0xfbbf24, 0xf97316, 0xea580c];
+                for (let i = 0; i < 7; i++) {
+                    const crumb = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.11 - i * 0.009, 12, 12),
+                        new THREE.MeshStandardMaterial({
+                            color: crumbColors[i % crumbColors.length],
+                            roughness: 0.58
+                        })
+                    );
+                    crumb.position.set(
+                        Math.sin(i * 2.1) * 0.18,
+                        Math.cos(i * 1.7) * 0.16,
+                        1.5 + i * 0.78
+                    );
+                    crumb.userData = { celestialId: 'meteor' };
+                    meteorTailGroup.add(crumb);
+                    clickableMeshes.push(crumb);
+                }
+            }
+            buildOrbitalMeteor();
+
+            // C. Satelit Antariksa Realistis Clay (Mengorbit sejajar dengan Bulan & lebih kecil dari Bulan)
+            const satelliteGroup = new THREE.Group();
+            planetGroups['satellite'] = satelliteGroup;
+            planetGroups['earth'].add(satelliteGroup);
+
+            function buildEarthSatellite() {
+                const satOrbitRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(3.65, 0.04, 12, 120),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xf59e0b,
+                        roughness: 0.58,
+                        metalness: 0.02,
+                        transparent: true,
+                        opacity: 0.72
+                    })
+                );
+                satOrbitRing.rotation.x = Math.PI / 2;
+                planetGroups['earth'].add(satOrbitRing);
+
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.52, metalness: 0.1 });
+                const panelMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.08 });
+                const dishMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.50, metalness: 0.05 });
+
+                const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.24, 12, 20), bodyMat);
+                body.rotation.z = Math.PI / 2;
+                body.userData = { celestialId: 'satellite' };
+                satelliteGroup.add(body);
+                celestialMeshes['satellite'] = body;
+                clickableMeshes.push(body);
+
+                const wingGeom = new THREE.BoxGeometry(0.12, 0.03, 0.44);
+                [-0.36, 0.36].forEach((zOff) => {
+                    const panel = new THREE.Mesh(wingGeom, panelMat);
+                    panel.position.set(0, 0, zOff);
+                    panel.userData = { celestialId: 'satellite' };
+                    satelliteGroup.add(panel);
+                    clickableMeshes.push(panel);
+                });
+
+                const dish = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), dishMat);
+                dish.position.set(0, 0.2, 0);
+                dish.rotation.x = Math.PI;
+                dish.userData = { celestialId: 'satellite' };
+                satelliteGroup.add(dish);
+                clickableMeshes.push(dish);
+
+                satelliteGroup.scale.setScalar(0.75);
+            }
+            buildEarthSatellite();
+
+            // D. Pesawat UFO Lucu Clay (Berpindah-pindah tempat secara acak & pelan)
+            const ufoGroup = new THREE.Group();
+            planetGroups['ufo'] = ufoGroup;
+            scene.add(ufoGroup);
+
+            const ufoState = {
+                currentPos: new THREE.Vector3(16, 6, -14),
+                targetPos: new THREE.Vector3(-22, 7, 18),
+                timer: 0,
+                nextHopDelay: 8.5
+            };
+            ufoGroup.position.copy(ufoState.currentPos);
+
+            function pickRandomUfoDestination() {
+                const dist = 11 + Math.random() * 34;
+                const angle = Math.random() * Math.PI * 2;
+                const height = (Math.random() - 0.35) * 12;
+                ufoState.targetPos.set(
+                    Math.cos(angle) * dist,
+                    height,
+                    Math.sin(angle) * dist
+                );
+            }
+
+            function buildCuteUFO() {
+                const saucer = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.95, 32, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x7c3aed, metalness: 0.04, roughness: 0.56 })
+                );
+                saucer.scale.set(1.3, 0.34, 1.3);
+                saucer.userData = { celestialId: 'ufo' };
+                ufoGroup.add(saucer);
+                clickableMeshes.push(saucer);
+
+                const bulbColors = [0xfbbf24, 0x06b6d4, 0xf59e0b, 0x38bdf8];
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    const bulb = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.13, 16, 16),
+                        new THREE.MeshStandardMaterial({ color: bulbColors[i % bulbColors.length], roughness: 0.54, metalness: 0.02 })
+                    );
+                    bulb.position.set(Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12);
+                    ufoGroup.add(bulb);
+                }
+
+                const dome = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.54, 28, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, roughness: 0.30, metalness: 0.05 })
+                );
+                dome.position.y = 0.24;
+                dome.userData = { celestialId: 'ufo' };
+                ufoGroup.add(dome);
+                clickableMeshes.push(dome);
+
+                const alien = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.28, 20, 20),
+                    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.56, metalness: 0.02 })
+                );
+                alien.position.y = 0.28;
+                ufoGroup.add(alien);
+
+                const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
+                [-0.09, 0.09].forEach((ex) => {
+                    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), eyeMat);
+                    eye.position.set(ex, 0.31, 0.25);
+                    ufoGroup.add(eye);
+                });
+
+                ufoGroup.scale.setScalar(0.40);
+            }
+            buildCuteUFO();
+
+            // E. Bintang Jatuh Clay Melengkung Halus secara Berkala (Ekor di Belakang Kepala)
+            const shootingStars = [];
+            function spawnShootingStar() {
+                const start = new THREE.Vector3(
+                    (Math.random() - 0.5) * 110,
+                    26 + Math.random() * 20,
+                    (Math.random() - 0.5) * 110
+                );
+                const vel = new THREE.Vector3(
+                    (Math.random() - 0.5) * 14,
+                    -6 - Math.random() * 5,
+                    (Math.random() - 0.5) * 14
+                );
+                const group = new THREE.Group();
+                group.position.copy(start);
+
+                const headSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: clayStarTex,
+                    color: 0xffe66d,
+                    transparent: true,
+                    alphaTest: 0.2,
+                    opacity: 0.95
+                }));
+                headSprite.scale.set(2.2, 2.2, 1);
+                group.add(headSprite);
+
+                const tailGeom = new THREE.ConeGeometry(0.28, 4.2, 12, 1, false);
+                tailGeom.rotateX(Math.PI / 2);
+                tailGeom.translate(0, 0, 2.2);
+                const tailMat = new THREE.MeshBasicMaterial({
+                    color: 0xfdba74,
+                    transparent: true,
+                    opacity: 0.75
+                });
+                const tailMesh = new THREE.Mesh(tailGeom, tailMat);
+                group.add(tailMesh);
+
+                // Arahkan ekor (+Z lokal) tepat ke belakang arah gerak (vel)
+                tailMesh.lookAt(start.clone().sub(vel));
+
+                scene.add(group);
+                shootingStars.push({ group, headSprite, tailMat, vel, life: 0, maxLife: 2.8 });
+            }
+
+            // F. Partikel Konfeti Perayaan 3D Clay
+            const confettiParticles = [];
+            function spawnCelebrationBurst(worldPos) {
+                const colors = [0xffd166, 0xff6b9d, 0x4cc9f0, 0x7ae582, 0xc77dff];
+                for (let i = 0; i < 28; i++) {
+                    const p = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.24, 14, 14),
+                        new THREE.MeshStandardMaterial({ color: colors[i % colors.length], roughness: 0.72, metalness: 0.0 })
+                    );
+                    p.position.copy(worldPos);
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 3 + Math.random() * 5.5;
+                    const vy = 3.5 + Math.random() * 5.5;
+                    scene.add(p);
+                    confettiParticles.push({
+                        mesh: p,
+                        vx: Math.cos(angle) * speed,
+                        vy,
+                        vz: Math.sin(angle) * speed,
+                        life: 0,
+                        maxLife: 1.5
+                    });
+                }
+            }
+
+            // =========================================================================
+            // 10. KONTROL KAMERA SPHERICAL (DRAG, SCROLL ZOOM, PINCH-TO-ZOOM)
+            // =========================================================================
+            const camState = {
+                targetLookAt: new THREE.Vector3(0, 0, 0),
+                currentLookAt: new THREE.Vector3(0, 0, 0),
+                targetAzimuth: 0.35,
+                currentAzimuth: 0.35,
+                targetPolar: 1.02,
+                currentPolar: 1.02,
+                targetDistance: 54,
+                currentDistance: 54,
+                minDistance: 2.8,
+                maxDistance: 330,
+                focusedId: null
+            };
+
+            function clampCameraLimits() {
+                camState.targetPolar = Math.max(0.18, Math.min(Math.PI - 0.18, camState.targetPolar));
+                camState.targetDistance = Math.max(camState.minDistance, Math.min(camState.maxDistance, camState.targetDistance));
+            }
+
+            function focusCameraOn(id) {
+                const item = CELESTIAL_DATA.find(c => c.id === id);
+                if (!item) return;
+                camState.focusedId = id;
+                if (id === 'galaxy') {
+                    camState.targetDistance = 58;
+                } else {
+                    camState.targetDistance = Math.max(3.2, item.radius * 4.2);
+                }
+                clampCameraLimits();
+            }
+
+            function resetCameraOverview() {
+                camState.focusedId = null;
+                camState.targetLookAt.set(0, 0, 0);
+                camState.targetDistance = 56;
+                camState.targetPolar = 0.98;
+                clampCameraLimits();
+            }
+
+            let isDragging = false;
+            let dragStartPos = { x: 0, y: 0 };
+            let prevPointerPos = { x: 0, y: 0 };
+            let pinchStartDist = 0;
+            let pinchStartZoom = 54;
+
+            const raycaster = new THREE.Raycaster();
+            const pointerNDC = new THREE.Vector2();
+
+            function handleCanvasTap(clientX, clientY) {
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointerNDC, camera);
+                const intersects = raycaster.intersectObjects(clickableMeshes, false);
+
+                if (intersects.length > 0) {
+                    const hitId = intersects[0].object.userData.celestialId;
+                    if (hitId) {
+                        onCelestialSelected(hitId);
+                    }
+                }
+            }
+
+            renderer.domElement.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                dragStartPos = { x: e.clientX, y: e.clientY };
+                prevPointerPos = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevPointerPos.x;
+                const dy = e.clientY - prevPointerPos.y;
+                camState.targetAzimuth -= dx * 0.0065;
+                camState.targetPolar -= dy * 0.0065;
+                clampCameraLimits();
+                prevPointerPos = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mouseup', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                const movedDist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
+                if (movedDist < 7) {
+                    audio.unlock();
+                    handleCanvasTap(e.clientX, e.clientY);
+                }
+            });
+
+            renderer.domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomFactor = 1 + Math.sign(e.deltaY) * 0.12;
+                camState.targetDistance *= zoomFactor;
+                clampCameraLimits();
+            }, { passive: false });
+
+            renderer.domElement.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    dragStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                    prevPointerPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    pinchStartDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    pinchStartZoom = camState.targetDistance;
+                }
+            }, { passive: false });
+
+            renderer.domElement.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - prevPointerPos.x;
+                    const dy = e.touches[0].clientY - prevPointerPos.y;
+                    camState.targetAzimuth -= dx * 0.0075;
+                    camState.targetPolar -= dy * 0.0075;
+                    clampCameraLimits();
+                    prevPointerPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                    const currentDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const scale = pinchStartDist / Math.max(10, currentDist);
+                    camState.targetDistance = pinchStartZoom * scale;
+                    clampCameraLimits();
+                }
+            }, { passive: false });
+
+            renderer.domElement.addEventListener('touchend', (e) => {
+                if (isDragging && e.changedTouches.length === 1) {
+                    const t = e.changedTouches[0];
+                    const movedDist = Math.hypot(t.clientX - dragStartPos.x, t.clientY - dragStartPos.y);
+                    if (movedDist < 10) {
+                        audio.unlock();
+                        handleCanvasTap(t.clientX, t.clientY);
+                    }
+                }
+                if (e.touches.length === 0) {
+                    isDragging = false;
+                    pinchStartDist = 0;
+                }
+            });
+
+            // =========================================================================
+            // 11. LOGIKA PERMAINAN, SUBTITLE KARAOKE, TOMBOL AKSI & TENTANG APLIKASI
+            // =========================================================================
+            const state = {
+                mode: 'explore',
+                selectedId: null,
+                factIndex: 0,
+                stars: 0,
+                quizTargetId: null,
+                visitedSet: new Set(),
+                currentSpokenText: ''
+            };
+
+            const elWelcome = document.getElementById('welcome-screen');
+            const elHud = document.getElementById('game-hud');
+            const elStarCount = document.getElementById('star-count');
+            const elQuizBanner = document.getElementById('quiz-banner');
+            const elQuizPrompt = document.getElementById('quiz-prompt-text');
+            const elLeftActionGroup = document.getElementById('left-action-group');
+            const elRightActionGroup = document.getElementById('right-action-group');
+            const elSubtitleBox = document.getElementById('narration-subtitle');
+            const elSubtitleText = document.getElementById('narration-subtitle-text');
+            const elActiveBadge = document.getElementById('active-planet-badge');
+            const elActiveTitle = document.getElementById('active-planet-title');
+            const elDock = document.getElementById('celestial-dock');
+            const elToast = document.getElementById('feedback-toast');
+            const elToastText = document.getElementById('feedback-toast-text');
+
+            let subtitleHideTimer = null;
+            let karaokeAnimId = null;
+            let karaokeWords = [];
+            let karaokeCursor = 0;
+            let karaokeSegStart = 0;
+            let karaokeSegEnd = 0;
+            let karaokeSegStartTime = 0;
+            let karaokeSegEstDuration = 1000;
+
+            function renderKaraokeProgress(charCursor) {
+                for (let i = 0; i < karaokeWords.length; i++) {
+                    const w = karaokeWords[i];
+                    if (charCursor >= w.end) {
+                        w.el.style.setProperty('--p', '100%');
+                        w.el.classList.remove('is-speaking');
+                    } else if (charCursor <= w.start) {
+                        w.el.style.setProperty('--p', '0%');
+                        w.el.classList.remove('is-speaking');
+                    } else {
+                        const pct = Math.min(100, Math.max(0, ((charCursor - w.start) / Math.max(1, w.len)) * 100));
+                        w.el.style.setProperty('--p', pct.toFixed(1) + '%');
+                        w.el.classList.add('is-speaking');
+                    }
+                }
+            }
+
+            function runKaraokeLoop() {
+                cancelAnimationFrame(karaokeAnimId);
+                function step(now) {
+                    const elapsed = Math.max(0, now - karaokeSegStartTime);
+                    const ratio = Math.min(1, elapsed / Math.max(250, karaokeSegEstDuration));
+                    const targetCursor = karaokeSegStart + (karaokeSegEnd - karaokeSegStart) * ratio;
+                    if (targetCursor > karaokeCursor) {
+                        karaokeCursor = targetCursor;
+                    }
+                    renderKaraokeProgress(karaokeCursor);
+                    if (ratio < 1) {
+                        karaokeAnimId = requestAnimationFrame(step);
+                    }
+                }
+                karaokeAnimId = requestAnimationFrame(step);
+            }
+
+            function initKaraokeSubtitle(text) {
+                if (!elSubtitleBox || !elSubtitleText) return;
+                clearTimeout(subtitleHideTimer);
+                cancelAnimationFrame(karaokeAnimId);
+
+                elSubtitleText.innerHTML = '';
+                karaokeWords = [];
+                karaokeCursor = 0;
+
+                const wordRegex = /\S+/g;
+                let match;
+                let lastIndex = 0;
+                while ((match = wordRegex.exec(text)) !== null) {
+                    if (match.index > lastIndex) {
+                        elSubtitleText.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                    }
+                    const wordStr = match[0];
+                    const span = document.createElement('span');
+                    span.className = 'karaoke-word';
+                    span.dataset.word = wordStr;
+                    span.textContent = wordStr;
+                    span.style.setProperty('--p', '0%');
+                    elSubtitleText.appendChild(span);
+
+                    karaokeWords.push({
+                        el: span,
+                        start: match.index,
+                        end: match.index + wordStr.length,
+                        len: wordStr.length
+                    });
+                    lastIndex = match.index + wordStr.length;
+                }
+                if (lastIndex < text.length) {
+                    elSubtitleText.appendChild(document.createTextNode(text.slice(lastIndex)));
+                }
+
+                elSubtitleBox.classList.remove('hidden');
+            }
+
+            function syncKaraokeSegment(startOffset, length) {
+                karaokeSegStart = startOffset;
+                karaokeSegEnd = startOffset + length;
+                karaokeCursor = Math.max(karaokeCursor, startOffset);
+                karaokeSegStartTime = performance.now();
+                karaokeSegEstDuration = Math.max(550, length * 62);
+                runKaraokeLoop();
+            }
+
+            function updateKaraokeBoundary(exactCharIndex) {
+                karaokeCursor = Math.max(karaokeCursor, exactCharIndex);
+                karaokeSegStart = karaokeCursor;
+                karaokeSegStartTime = performance.now();
+                const remainingChars = Math.max(1, karaokeSegEnd - karaokeCursor);
+                karaokeSegEstDuration = Math.max(250, remainingChars * 60);
+                renderKaraokeProgress(karaokeCursor);
+            }
+
+            function finishKaraokeSegment(endOffset) {
+                cancelAnimationFrame(karaokeAnimId);
+                karaokeCursor = Math.max(karaokeCursor, endOffset);
+                renderKaraokeProgress(karaokeCursor);
+            }
+
+            function startFallbackKaraokeSwipe(text) {
+                syncKaraokeSegment(0, text.length);
+                const totalMs = Math.max(2500, text.length * 64);
+                subtitleHideTimer = setTimeout(() => {
+                    elSubtitleBox.classList.add('hidden');
+                }, totalMs + 1100);
+            }
+
+            function hideNarrationSubtitle(delayMs = 800) {
+                if (!elSubtitleBox) return;
+                clearTimeout(subtitleHideTimer);
+                subtitleHideTimer = setTimeout(() => {
+                    cancelAnimationFrame(karaokeAnimId);
+                    elSubtitleBox.classList.add('hidden');
+                }, delayMs);
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                elToastText.textContent = msg;
+                elToast.classList.remove('opacity-0', 'scale-90');
+                elToast.classList.add('opacity-100', 'scale-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    elToast.classList.remove('opacity-100', 'scale-100');
+                    elToast.classList.add('opacity-0', 'scale-90');
+                }, 2400);
+            }
+
+            function addStarReward(amount = 1) {
+                state.stars += amount;
+                elStarCount.textContent = state.stars;
+            }
+
+            function getCelestialSvgIcon(id, color, sizeClass = 'w-10 h-10') {
+                if (id === 'sun') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <circle cx="32" cy="32" r="18" fill="#F59E0B"/>
+                        <circle cx="32" cy="32" r="24" fill="none" stroke="#FBBF24" stroke-width="5" stroke-dasharray="6 6" stroke-linecap="round"/>
+                    </svg>`;
+                }
+                if (id === 'saturn') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <circle cx="32" cy="32" r="15" fill="#E6C37A"/>
+                        <ellipse cx="32" cy="33" rx="28" ry="8" fill="none" stroke="#F0DFC0" stroke-width="4.5" transform="rotate(-20 32 33)"/>
+                        <ellipse cx="32" cy="33" rx="22" ry="6" fill="none" stroke="#C9A66B" stroke-width="2.5" transform="rotate(-20 32 33)"/>
+                    </svg>`;
+                }
+                if (id === 'earth') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <circle cx="32" cy="32" r="20" fill="#1D4ED8"/>
+                        <path d="M20 24 Q28 18 34 26 Q38 34 28 40 Q20 36 20 24 Z" fill="#15803D"/>
+                        <circle cx="42" cy="36" r="6" fill="#22C55E"/>
+                    </svg>`;
+                }
+                if (id === 'jupiter') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <circle cx="32" cy="32" r="20" fill="#E7D3AD"/>
+                        <rect x="13" y="22" width="38" height="5" rx="2.5" fill="#A85232"/>
+                        <rect x="13" y="34" width="38" height="6" rx="3" fill="#9A4222"/>
+                        <ellipse cx="39" cy="39" rx="6" ry="4" fill="#B93822"/>
+                    </svg>`;
+                }
+                if (id === 'pluto') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <circle cx="32" cy="32" r="19" fill="#D6B89E"/>
+                        <path d="M32 42 C22 34 25 24 32 29 C39 24 42 34 32 42 Z" fill="#F8ECE1"/>
+                    </svg>`;
+                }
+                if (id === 'astronaut') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <circle cx="32" cy="26" r="14" fill="#F1F5F9" stroke="#EA580C" stroke-width="3"/>
+                        <circle cx="32" cy="26" r="9" fill="#38BDF8"/>
+                        <rect x="21" y="40" width="22" height="16" rx="8" fill="#F1F5F9" stroke="#0284C7" stroke-width="3"/>
+                    </svg>`;
+                }
+                if (id === 'comet') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <path d="M12 52 Q28 28 46 18 L50 26 Q34 40 12 52 Z" fill="#38BDF8"/>
+                        <circle cx="46" cy="20" r="10" fill="#CBD5E1"/>
+                    </svg>`;
+                }
+                if (id === 'meteor') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <path d="M10 14 Q28 22 46 38 L38 46 Q22 30 10 14 Z" fill="#FB923C"/>
+                        <path d="M16 18 Q30 26 44 39 L40 43 Q27 31 16 18 Z" fill="#FDE047"/>
+                        <circle cx="45" cy="43" r="10" fill="#9A3412"/>
+                        <circle cx="47" cy="45" r="6" fill="#F97316"/>
+                    </svg>`;
+                }
+                if (id === 'satellite') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <rect x="25" y="22" width="14" height="20" rx="7" fill="#D97706"/>
+                        <rect x="8" y="26" width="15" height="12" rx="5" fill="#1E3A8A"/>
+                        <rect x="41" y="26" width="15" height="12" rx="5" fill="#1E3A8A"/>
+                    </svg>`;
+                }
+                if (id === 'ufo') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <ellipse cx="32" cy="36" rx="22" ry="8" fill="#7C3AED"/>
+                        <path d="M22 33 A10 10 0 0 1 42 33" fill="#7DD3FC"/>
+                        <circle cx="32" cy="30" r="4" fill="#16A34A"/>
+                    </svg>`;
+                }
+                if (id === 'asteroid') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <ellipse cx="32" cy="32" rx="20" ry="16" fill="#85786A" transform="rotate(-15 32 32)"/>
+                        <circle cx="26" cy="28" r="3.5" fill="#57534E"/>
+                        <circle cx="38" cy="35" r="4.5" fill="#6B6661"/>
+                        <circle cx="35" cy="24" r="2.5" fill="#A8A29E"/>
+                    </svg>`;
+                }
+                if (id === 'galaxy') {
+                    return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                        <ellipse cx="32" cy="32" rx="24" ry="11" fill="none" stroke="#38BDF8" stroke-width="5" transform="rotate(-24 32 32)"/>
+                        <circle cx="32" cy="32" r="7" fill="#F59E0B"/>
+                    </svg>`;
+                }
+                return `<svg viewBox="0 0 64 64" class="${sizeClass}">
+                    <circle cx="32" cy="32" r="20" fill="${color}"/>
+                    <circle cx="25" cy="25" r="5" fill="#FFFFFF" opacity="0.35"/>
+                </svg>`;
+            }
+
+            function buildDock() {
+                elDock.innerHTML = '';
+                CELESTIAL_DATA.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'clay-dock-item px-2 py-1.5 flex flex-col items-center justify-center min-w-[62px] sm:min-w-[70px] cursor-pointer';
+                    btn.dataset.id = item.id;
+                    btn.innerHTML = `
+                        ${getCelestialSvgIcon(item.id, item.color, 'w-7 h-7 sm:w-8 sm:h-8')}
+                        <span class="font-display text-[10px] sm:text-[11px] font-bold text-indigo-950 mt-0.5 whitespace-nowrap leading-tight">${item.name}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        audio.unlock();
+                        onCelestialSelected(item.id);
+                    });
+                    elDock.appendChild(btn);
+                });
+            }
+            buildDock();
+
+            function updateDockHighlight(id) {
+                const buttons = elDock.querySelectorAll('.clay-dock-item');
+                buttons.forEach((b) => {
+                    if (b.dataset.id === id) {
+                        b.classList.add('active');
+                        b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    } else {
+                        b.classList.remove('active');
+                    }
+                });
+            }
+
+            function openInfoCard(item) {
+                state.selectedId = item.id;
+                state.factIndex = 0;
+                state.currentSpokenText = item.intro;
+
+                elActiveBadge.innerHTML = getCelestialSvgIcon(item.id, item.color, 'w-5 h-5');
+                elActiveTitle.textContent = item.name;
+                elLeftActionGroup.classList.remove('hidden');
+                elRightActionGroup.classList.remove('hidden');
+
+                updateDockHighlight(item.id);
+                focusCameraOn(item.id);
+
+                if (!state.visitedSet.has(item.id)) {
+                    state.visitedSet.add(item.id);
+                    addStarReward(1);
+                }
+            }
+
+            function startNewQuizRound() {
+                const candidates = CELESTIAL_DATA.filter(c => c.id !== state.quizTargetId);
+                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                state.quizTargetId = chosen.id;
+                elQuizPrompt.textContent = chosen.quizHint;
+                state.currentSpokenText = chosen.quizHint;
+                audio.speak('Ayo cari! ' + chosen.quizHint);
+            }
+
+            function onCelestialSelected(id) {
+                const item = CELESTIAL_DATA.find(c => c.id === id);
+                if (!item) return;
+
+                if (state.mode === 'quiz') {
+                    if (id === state.quizTargetId) {
+                        audio.playSparkle();
+                        addStarReward(2);
+                        showToast('Hore! Benar sekali, itu ' + item.name + '!');
+                        openInfoCard(item);
+
+                        const worldPos = new THREE.Vector3();
+                        if (planetGroups[id]) {
+                            planetGroups[id].getWorldPosition(worldPos);
+                            spawnCelebrationBurst(worldPos);
+                        }
+
+                        const praise = 'Hore, pintar sekali! Itu adalah ' + item.name + '! ' + item.intro;
+                        state.currentSpokenText = praise;
+                        audio.speak(praise);
+                        setTimeout(() => {
+                            if (state.mode === 'quiz') {
+                                resetCameraOverview();
+                                updateDockHighlight(null);
+                                startNewQuizRound();
+                            }
+                        }, 5200);
+                    } else {
+                        audio.playGentleBoing();
+                        showToast('Itu ' + item.name + ', yuk coba cari lagi!');
+                        audio.speak('Itu adalah ' + item.name + '. Ayo coba cari lagi ya!');
+                    }
+                } else {
+                    audio.playPop();
+                    openInfoCard(item);
+                    audio.speak(item.intro);
+                }
+            }
+
+            // Tombol-tombol Antarmuka
+            document.getElementById('btn-start-game').addEventListener('click', () => {
+                audio.unlock();
+                audio.playSparkle();
+                elWelcome.classList.add('hidden');
+                elHud.classList.remove('opacity-0');
+                audio.speak('Halo sahabat kecil! Selamat datang di Galaksi Bima Sakti! Yuk sentuh Matahari atau planet kesukaanmu!');
+            });
+
+            document.getElementById('btn-mode-explore').addEventListener('click', () => {
+                audio.playPop();
+                state.mode = 'explore';
+                elQuizBanner.classList.add('hidden');
+                document.getElementById('btn-mode-explore').className = 'clay-btn clay-btn-sky px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-base flex items-center gap-1.5 sm:gap-2';
+                document.getElementById('btn-mode-quiz').className = 'clay-btn clay-pill px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-base font-display font-bold text-indigo-900 flex items-center gap-1.5 sm:gap-2';
+                audio.speak('Mode Jelajah aktif! Bebas ketuk planet dan benda langit mana saja!');
+            });
+
+            document.getElementById('btn-mode-quiz').addEventListener('click', () => {
+                audio.playPop();
+                state.mode = 'quiz';
+                state.selectedId = null;
+                elLeftActionGroup.classList.add('hidden');
+                elRightActionGroup.classList.add('hidden');
+                elQuizBanner.classList.remove('hidden');
+                document.getElementById('btn-mode-quiz').className = 'clay-btn clay-btn-pink px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-base flex items-center gap-1.5 sm:gap-2';
+                document.getElementById('btn-mode-explore').className = 'clay-btn clay-pill px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-base font-display font-bold text-indigo-900 flex items-center gap-1.5 sm:gap-2';
+                resetCameraOverview();
+                startNewQuizRound();
+            });
+
+            document.getElementById('btn-repeat-quiz').addEventListener('click', () => {
+                audio.playPop();
+                const target = CELESTIAL_DATA.find(c => c.id === state.quizTargetId);
+                if (target) {
+                    audio.speak(target.quizHint);
+                }
+            });
+
+            document.getElementById('btn-toggle-audio').addEventListener('click', () => {
+                audio.enabled = !audio.enabled;
+                document.getElementById('icon-sound-on').classList.toggle('hidden', !audio.enabled);
+                document.getElementById('icon-sound-off').classList.toggle('hidden', audio.enabled);
+                if (audio.enabled) {
+                    audio.playPop();
+                    showToast('Suara Nyala!');
+                } else {
+                    audio.stopSpeech();
+                    showToast('Suara Dimatikan');
+                }
+            });
+
+            document.getElementById('btn-zoom-in').addEventListener('click', () => {
+                audio.playPop();
+                camState.targetDistance *= 0.78;
+                clampCameraLimits();
+            });
+
+            document.getElementById('btn-zoom-out').addEventListener('click', () => {
+                audio.playPop();
+                camState.targetDistance *= 1.28;
+                clampCameraLimits();
+            });
+
+            document.getElementById('btn-reset-view').addEventListener('click', () => {
+                audio.playPop();
+                state.selectedId = null;
+                elLeftActionGroup.classList.add('hidden');
+                elRightActionGroup.classList.add('hidden');
+                resetCameraOverview();
+                updateDockHighlight(null);
+            });
+
+            document.getElementById('btn-close-info').addEventListener('click', () => {
+                audio.playPop();
+                state.selectedId = null;
+                elLeftActionGroup.classList.add('hidden');
+                elRightActionGroup.classList.add('hidden');
+                resetCameraOverview();
+                updateDockHighlight(null);
+            });
+
+            document.getElementById('btn-fun-fact').addEventListener('click', () => {
+                if (!state.selectedId) return;
+                const item = CELESTIAL_DATA.find(c => c.id === state.selectedId);
+                if (!item) return;
+
+                audio.playSparkle();
+                const fact = item.facts[state.factIndex % item.facts.length];
+                state.factIndex++;
+                state.currentSpokenText = 'Tahukah kamu? ' + fact;
+                audio.speak(state.currentSpokenText);
+
+                const worldPos = new THREE.Vector3();
+                if (planetGroups[item.id]) {
+                    planetGroups[item.id].getWorldPosition(worldPos);
+                    spawnCelebrationBurst(worldPos);
+                }
+            });
+
+            document.getElementById('btn-speak-again').addEventListener('click', () => {
+                if (!state.selectedId) return;
+                const item = CELESTIAL_DATA.find(c => c.id === state.selectedId);
+                audio.playPop();
+                audio.speak(state.currentSpokenText || (item ? item.intro : ''));
+            });
+
+            // Kontrol Jendela Pop-up Tentang Aplikasi
+            const elAboutModal = document.getElementById('about-modal');
+            document.getElementById('btn-about').addEventListener('click', () => {
+                audio.unlock();
+                audio.playPop();
+                elAboutModal.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-close-about').addEventListener('click', () => {
+                audio.playPop();
+                elAboutModal.classList.add('hidden');
+            });
+
+            elAboutModal.addEventListener('click', (e) => {
+                if (e.target === elAboutModal) {
+                    audio.playPop();
+                    elAboutModal.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('btn-copy-social').addEventListener('click', () => {
+                audio.playSparkle();
+                const tempInput = document.createElement('input');
+                tempInput.value = '@adnanjogja';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Berhasil menyalin @adnanjogja!');
+                } catch (err) {
+                    showToast('@adnanjogja');
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            // Tombol Layar Penuh (Fullscreen) Kecil di Bar Atas
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+            const iconFsEnter = document.getElementById('icon-fs-enter');
+            const iconFsExit = document.getElementById('icon-fs-exit');
+
+            function updateFullscreenIcon() {
+                const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                if (iconFsEnter && iconFsExit) {
+                    iconFsEnter.classList.toggle('hidden', isFs);
+                    iconFsExit.classList.toggle('hidden', !isFs);
+                }
+            }
+
+            if (btnFullscreen) {
+                btnFullscreen.addEventListener('click', () => {
+                    audio.unlock();
+                    audio.playPop();
+                    const docEl = document.documentElement;
+                    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                    if (!isFs) {
+                        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+                        if (reqFs) {
+                            Promise.resolve(reqFs.call(docEl)).catch(() => {
+                                showToast('Mode layar penuh dibatasi browser');
+                            });
+                        }
+                    } else {
+                        const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                        if (exitFs) {
+                            Promise.resolve(exitFs.call(document)).catch(() => {});
+                        }
+                    }
+                });
+                document.addEventListener('fullscreenchange', updateFullscreenIcon);
+                document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+            }
+
+            // Penyesuaian Ukuran Layar Responsif
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // =========================================================================
+            // 12. LOOP ANIMASI 3D UTAMA (GERAKAN SLOW & TENANG RAMAH BALITA)
+            // =========================================================================
+            const clock = new THREE.Clock();
+            let shootingTimer = 0;
+            let meteorAngle = 0.6;
+            const meteorPosNow = new THREE.Vector3();
+            const meteorPosAhead = new THREE.Vector3();
+            const meteorVelDir = new THREE.Vector3();
+            const meteorTailTarget = new THREE.Vector3();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const elapsed = clock.getElapsedTime();
+                const frameScale = dt * 60;
+
+                // Rotasi sangat pelan Galaksi Bima Sakti & Sabuk Asteroid
+                galaxyGroup.rotation.y += 0.00012 * frameScale;
+                asteroidBeltGroup.rotation.y += 0.00032 * frameScale;
+                if (celestialMeshes['asteroid']) {
+                    celestialMeshes['asteroid'].rotation.y += 0.0032 * frameScale;
+                }
+
+                // Gerigi Matahari selalu membingkai pinggir tubuh Matahari dengan putaran lembut
+                if (sunFlaresGroup) {
+                    sunFlaresGroup.lookAt(camera.position);
+                    sunFlaresGroup.rotateZ(elapsed * 0.08);
+                }
+
+                // Update posisi orbit & rotasi semua planet dengan kecepatan slow yang tenang
+                Object.keys(orbitData).forEach((id) => {
+                    const od = orbitData[id];
+                    const grp = planetGroups[id];
+                    const mesh = celestialMeshes[id];
+                    if (!grp || !mesh) return;
+
+                    if (od.radius > 0) {
+                        od.angle += od.speed * frameScale;
+                        grp.position.set(
+                            Math.cos(od.angle) * od.radius,
+                            0,
+                            Math.sin(od.angle) * od.radius
+                        );
+                    }
+                    mesh.rotation.y += od.rotSpeed * frameScale;
+                });
+
+                // Animasi Astronot Cilik melayang & melambaikan tangan perlahan di dekat Bumi
+                if (planetGroups['earth']) {
+                    const earthPos = planetGroups['earth'].position;
+                    astronautGroup.position.set(
+                        earthPos.x + 2.4,
+                        earthPos.y + 1.5 + Math.sin(elapsed * 1.1) * 0.22,
+                        earthPos.z + 2.2
+                    );
+                    astronautGroup.rotation.y = Math.sin(elapsed * 0.4) * 0.25;
+                    if (astroRightArm) {
+                        astroRightArm.rotation.z = Math.sin(elapsed * 2.4) * 0.25;
+                    }
+                }
+
+                // Animasi Komet melintas elips pelan & ekor selalu menjauh dari Matahari
+                const cometAngle = elapsed * 0.045;
+                cometGroup.position.set(
+                    Math.cos(cometAngle) * 39,
+                    Math.sin(cometAngle * 2) * 5.0,
+                    Math.sin(cometAngle) * 33
+                );
+                const awayDir = cometGroup.position.clone().normalize();
+                const targetLook = cometGroup.position.clone().add(awayDir);
+                cometTailGroup.lookAt(targetLook);
+
+                // Animasi Meteor pada orbit elips miringnya sendiri (hukum Kepler: lebih cepat dekat Matahari)
+                // dengan ekor api yang selalu mengarah tepat di belakang kepala meteor (-arah gerak)
+                getMeteorOrbitPosition(meteorAngle, meteorPosNow);
+                const distToSun = Math.max(7.5, meteorPosNow.length());
+                const keplerFactor = 21.0 / distToSun;
+                meteorAngle += 0.0020 * keplerFactor * frameScale;
+
+                getMeteorOrbitPosition(meteorAngle, meteorPosNow);
+                getMeteorOrbitPosition(meteorAngle + 0.015, meteorPosAhead);
+                meteorVelDir.subVectors(meteorPosAhead, meteorPosNow).normalize();
+
+                meteorGroup.position.copy(meteorPosNow);
+                meteorHeadGroup.rotation.z += 0.015 * frameScale;
+                meteorHeadGroup.rotation.y += 0.01 * frameScale;
+
+                // Arahkan ekor (+Z lokal meteorTailGroup) tepat ke belakang kepala meteor
+                meteorTailTarget.copy(meteorPosNow).sub(meteorVelDir);
+                meteorTailGroup.lookAt(meteorTailTarget);
+
+                // Animasi Satelit mengorbit Bumi sejajar dengan bidang orbit Bulan secara pelan
+                const satAngle = elapsed * 0.18 + 1.8;
+                const satOrbitR = 3.65;
+                satelliteGroup.position.set(
+                    Math.cos(satAngle) * satOrbitR,
+                    0,
+                    Math.sin(satAngle) * satOrbitR
+                );
+                satelliteGroup.rotation.y = -satAngle;
+
+                // Animasi Pesawat UFO berpindah-pindah tempat secara acak & meluncur sangat pelan
+                if (camState.focusedId !== 'ufo') {
+                    ufoState.timer += dt;
+                    if (ufoState.timer >= ufoState.nextHopDelay) {
+                        ufoState.timer = 0;
+                        ufoState.nextHopDelay = 8.0 + Math.random() * 4.5;
+                        pickRandomUfoDestination();
+                    }
+                    ufoGroup.position.lerp(ufoState.targetPos, 0.008);
+                }
+                ufoGroup.position.y += Math.sin(elapsed * 1.4) * 0.006;
+                ufoGroup.rotation.y += 0.01 * frameScale;
+                // Meteor atmosferik berkala dengan lintasan tangensial sesuai orbit meteorid
+                shootingTimer += dt;
+                if (shootingTimer > 5.5) {
+                    shootingTimer = 0;
+                    spawnShootingStar();
+                }
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const s = shootingStars[i];
+                    s.life += dt;
+                    s.group.position.addScaledVector(s.vel, dt);
+                    const alpha = Math.max(0, 1 - s.life / s.maxLife);
+                    s.headSprite.material.opacity = alpha * 0.95;
+                    s.tailMat.opacity = alpha * 0.75;
+                    if (s.life >= s.maxLife) {
+                        scene.remove(s.group);
+                        shootingStars.splice(i, 1);
+                    }
+                }
+
+                // Update konfeti perayaan
+                for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                    const p = confettiParticles[i];
+                    p.life += dt;
+                    p.vy -= 7.2 * dt;
+                    p.mesh.position.x += p.vx * dt;
+                    p.mesh.position.y += p.vy * dt;
+                    p.mesh.position.z += p.vz * dt;
+                    const scale = Math.max(0.01, 1 - p.life / p.maxLife);
+                    p.mesh.scale.setScalar(scale);
+                    if (p.life >= p.maxLife) {
+                        scene.remove(p.mesh);
+                        confettiParticles.splice(i, 1);
+                    }
+                }
+
+                // Pastikan semua wajah kartun 3D selalu tersenyum ke arah kamera
+                for (let i = 0; i < faceContainers.length; i++) {
+                    faceContainers[i].lookAt(camera.position);
+                }
+
+                // Ikuti posisi objek jika kamera sedang fokus pada suatu benda langit
+                if (camState.focusedId && planetGroups[camState.focusedId]) {
+                    planetGroups[camState.focusedId].getWorldPosition(camState.targetLookAt);
+                }
+
+                // Interpolasi halus posisi kamera spherical
+                camState.currentLookAt.lerp(camState.targetLookAt, 0.07);
+                camState.currentAzimuth += (camState.targetAzimuth - camState.currentAzimuth) * 0.09;
+                camState.currentPolar += (camState.targetPolar - camState.currentPolar) * 0.09;
+                camState.currentDistance += (camState.targetDistance - camState.currentDistance) * 0.09;
+
+                const sinPolar = Math.sin(camState.currentPolar);
+                camera.position.set(
+                    camState.currentLookAt.x + camState.currentDistance * sinPolar * Math.sin(camState.currentAzimuth),
+                    camState.currentLookAt.y + camState.currentDistance * Math.cos(camState.currentPolar),
+                    camState.currentLookAt.z + camState.currentDistance * sinPolar * Math.cos(camState.currentAzimuth)
+                );
+                camera.lookAt(camState.currentLookAt);
+                cameraFillLight.position.copy(camera.position);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
